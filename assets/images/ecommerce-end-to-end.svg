@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="e2e-title e2e-desc">
+  <title id="e2e-title">E-Commerce Sales Data Warehouse End-to-End Architecture</title>
+  <desc id="e2e-desc">End-to-end case study pipeline connecting Order, Customer, Product, and Payment systems through Staging, ELT, Cloud Data Warehouse Star Schema, Data Marts, and BI Dashboards.</desc>
+  <defs>
+    <marker id="arrow-e2e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3B82F6"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="400" rx="14" fill="#0B1120"/>
+  <rect x="1" y="1" width="958" height="398" rx="13" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+
+  <text x="30" y="34" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="1.2">CASE STUDY: E-COMMERCE SALES DATA WAREHOUSE END-TO-END PIPELINE</text>
+
+  <!-- Stage 1: Operational Sources -->
+  <g transform="translate(26, 58)">
+    <rect width="154" height="302" rx="9" fill="#0F172A" stroke="#334155"/>
+    <text x="77" y="25" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700">1. SOURCES</text>
+    <rect x="12" y="42" width="130" height="52" rx="6" fill="#1E293B" stroke="#334155"/>
+    <text x="77" y="65" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="11.5" font-weight="600">Order System</text>
+    <text x="77" y="82" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">orders, order_items</text>
+
+    <rect x="12" y="106" width="130" height="52" rx="6" fill="#1E293B" stroke="#334155"/>
+    <text x="77" y="129" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="11.5" font-weight="600">Customer System</text>
+    <text x="77" y="146" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">users, addresses</text>
+
+    <rect x="12" y="170" width="130" height="52" rx="6" fill="#1E293B" stroke="#334155"/>
+    <text x="77" y="193" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="11.5" font-weight="600">Product Catalog</text>
+    <text x="77" y="210" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">sku, category, cost</text>
+
+    <rect x="12" y="234" width="130" height="52" rx="6" fill="#1E293B" stroke="#334155"/>
+    <text x="77" y="257" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="11.5" font-weight="600">Payment System</text>
+    <text x="77" y="274" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">tx_status, method</text>
+  </g>
+
+  <line x1="182" y1="209" x2="204" y2="209" stroke="#3B82F6" stroke-width="1.8" marker-end="url(#arrow-e2e)"/>
+
+  <!-- Stage 2: Staging Area -->
+  <g transform="translate(208, 58)">
+    <rect width="126" height="302" rx="9" fill="#0F172A" stroke="#334155"/>
+    <text x="63" y="25" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700">2. STAGING</text>
+    <rect x="12" y="48" width="102" height="236" rx="7" fill="#1E293B" stroke="#475569"/>
+    <text x="63" y="78" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="12" font-weight="600">Raw Zone</text>
+    <text x="63" y="102" text-anchor="middle" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">raw_orders</text>
+    <text x="63" y="122" text-anchor="middle" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">raw_customers</text>
+    <text x="63" y="142" text-anchor="middle" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">raw_products</text>
+    <text x="63" y="162" text-anchor="middle" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">raw_payments</text>
+    <line x1="22" y1="182" x2="104" y2="182" stroke="#334155"/>
+    <text x="63" y="206" text-anchor="middle" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="10">Append-Only</text>
+    <text x="63" y="222" text-anchor="middle" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="10">CDC / Batch</text>
+    <text x="63" y="238" text-anchor="middle" fill="#60A5FA" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">Audit Timestamp</text>
+  </g>
+
+  <line x1="336" y1="209" x2="358" y2="209" stroke="#3B82F6" stroke-width="1.8" marker-end="url(#arrow-e2e)"/>
+
+  <!-- Stage 3: ELT Processing -->
+  <g transform="translate(362, 58)">
+    <rect width="136" height="302" rx="9" fill="#172554" stroke="#3B82F6" stroke-width="1.3"/>
+    <text x="68" y="25" text-anchor="middle" fill="#93C5FD" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700">3. ELT (dbt)</text>
+    <rect x="12" y="48" width="112" height="68" rx="6" fill="#0F172A" stroke="#2563EB"/>
+    <text x="68" y="72" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="11.5" font-weight="600">Cleanse &amp; Dedup</text>
+    <text x="68" y="92" text-anchor="middle" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="10">Filter PAID orders</text>
+    <text x="68" y="106" text-anchor="middle" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="10">UTC → WIB (UTC+7)</text>
+
+    <rect x="12" y="130" width="112" height="68" rx="6" fill="#0F172A" stroke="#2563EB"/>
+    <text x="68" y="154" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="11.5" font-weight="600">Conform Keys</text>
+    <text x="68" y="174" text-anchor="middle" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="10">Surrogate Keys</text>
+    <text x="68" y="188" text-anchor="middle" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="10">SCD Type 2 Track</text>
+
+    <rect x="12" y="212" width="112" height="72" rx="6" fill="#0F172A" stroke="#2563EB"/>
+    <text x="68" y="236" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="11.5" font-weight="600">Validate Tests</text>
+    <text x="68" y="256" text-anchor="middle" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="10">NOT NULL / UNIQUE</text>
+    <text x="68" y="270" text-anchor="middle" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="10">Referential Check</text>
+  </g>
+
+  <line x1="500" y1="209" x2="522" y2="209" stroke="#3B82F6" stroke-width="1.8" marker-end="url(#arrow-e2e)"/>
+
+  <!-- Stage 4: Cloud Data Warehouse -->
+  <g transform="translate(526, 58)">
+    <rect width="154" height="302" rx="9" fill="#0F172A" stroke="#3B82F6" stroke-width="1.5"/>
+    <text x="77" y="25" text-anchor="middle" fill="#60A5FA" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700">4. CLOUD DW</text>
+    <rect x="12" y="48" width="130" height="108" rx="6" fill="#172554" stroke="#3B82F6"/>
+    <text x="77" y="70" text-anchor="middle" fill="#F8FAFC" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5" font-weight="700">fact_sales</text>
+    <text x="77" y="92" text-anchor="middle" fill="#CBD5E1" font-family="Inter, Segoe UI, sans-serif" font-size="10">Grain: Order Item</text>
+    <text x="77" y="114" text-anchor="middle" fill="#93C5FD" font-family="JetBrains Mono, Consolas, monospace" font-size="9">PARTITION: order_date</text>
+    <text x="77" y="132" text-anchor="middle" fill="#93C5FD" font-family="JetBrains Mono, Consolas, monospace" font-size="9">CLUSTER: product, cust</text>
+
+    <rect x="12" y="170" width="130" height="114" rx="6" fill="#1E293B" stroke="#334155"/>
+    <text x="77" y="194" text-anchor="middle" fill="#38BDF8" font-family="Inter, Segoe UI, sans-serif" font-size="11.5" font-weight="600">Dimensions</text>
+    <text x="77" y="216" text-anchor="middle" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="10">dim_date</text>
+    <text x="77" y="234" text-anchor="middle" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="10">dim_customer</text>
+    <text x="77" y="252" text-anchor="middle" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="10">dim_product</text>
+    <text x="77" y="270" text-anchor="middle" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="10">dim_payment</text>
+  </g>
+
+  <line x1="682" y1="209" x2="704" y2="209" stroke="#3B82F6" stroke-width="1.8" marker-end="url(#arrow-e2e)"/>
+
+  <!-- Stage 5: Data Marts -->
+  <g transform="translate(708, 58)">
+    <rect width="112" height="302" rx="9" fill="#0F172A" stroke="#38BDF8" stroke-width="1.2"/>
+    <text x="56" y="25" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700">5. MARTS</text>
+    <rect x="10" y="54" width="92" height="68" rx="6" fill="#1E293B" stroke="#334155"/>
+    <text x="56" y="82" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="11" font-weight="600">Sales Mart</text>
+    <text x="56" y="100" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="9">Daily Rev</text>
+
+    <rect x="10" y="136" width="92" height="68" rx="6" fill="#1E293B" stroke="#334155"/>
+    <text x="56" y="164" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="11" font-weight="600">Product Mart</text>
+    <text x="56" y="182" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="9">Top SKUs</text>
+
+    <rect x="10" y="218" width="92" height="68" rx="6" fill="#1E293B" stroke="#334155"/>
+    <text x="56" y="246" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="11" font-weight="600">Customer Mart</text>
+    <text x="56" y="264" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="9">RFM Tier</text>
+  </g>
+
+  <line x1="822" y1="209" x2="842" y2="209" stroke="#3B82F6" stroke-width="1.8" marker-end="url(#arrow-e2e)"/>
+
+  <!-- Stage 6: BI Dashboard -->
+  <g transform="translate(846, 58)">
+    <rect width="88" height="302" rx="9" fill="#172554" stroke="#38BDF8" stroke-width="1.3"/>
+    <text x="44" y="25" text-anchor="middle" fill="#BAE6FD" font-family="JetBrains Mono, Consolas, monospace" font-size="10" font-weight="700">6. BI</text>
+    <text x="44" y="95" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="11" font-weight="600">Revenue</text>
+    <text x="44" y="111" text-anchor="middle" fill="#93C5FD" font-family="Inter, Segoe UI, sans-serif" font-size="10">Trends</text>
+    <line x1="14" y1="130" x2="74" y2="130" stroke="#2563EB"/>
+    <text x="44" y="160" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="11" font-weight="600">Best</text>
+    <text x="44" y="176" text-anchor="middle" fill="#93C5FD" font-family="Inter, Segoe UI, sans-serif" font-size="10">Products</text>
+    <line x1="14" y1="196" x2="74" y2="196" stroke="#2563EB"/>
+    <text x="44" y="226" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="11" font-weight="600">Customer</text>
+    <text x="44" y="242" text-anchor="middle" fill="#93C5FD" font-family="Inter, Segoe UI, sans-serif" font-size="10">Segments</text>
+    <line x1="14" y1="262" x2="74" y2="262" stroke="#2563EB"/>
+    <text x="44" y="288" text-anchor="middle" fill="#BAE6FD" font-family="Inter, Segoe UI, sans-serif" font-size="10.5" font-weight="700">KPI Alert</text>
+  </g>
+</svg>

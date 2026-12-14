@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" width="900" height="260" role="img" aria-labelledby="etl-title etl-desc">
+  <title id="etl-title">ETL Pipeline Flow Diagram</title>
+  <desc id="etl-desc">Traditional Extract, Transform, Load pipeline where raw data is transformed on a dedicated staging server before being loaded into the data warehouse.</desc>
+  <defs>
+    <marker id="arrow-etl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3B82F6"/>
+    </marker>
+  </defs>
+
+  <rect width="900" height="260" rx="14" fill="#0B1120"/>
+  <rect x="1" y="1" width="898" height="258" rx="13" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+
+  <text x="32" y="34" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="1.2">ETL PATTERN: EXTRACT → TRANSFORM → LOAD</text>
+  <rect x="652" y="18" width="216" height="24" rx="12" fill="#1E293B" stroke="#475569"/>
+  <text x="760" y="34" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, Consolas, monospace" font-size="10">TRANSFORM BEFORE LOADING</text>
+
+  <!-- Step 1: Sources -->
+  <g transform="translate(32, 66)">
+    <rect width="166" height="150" rx="10" fill="#0F172A" stroke="#334155" stroke-width="1.2"/>
+    <text x="83" y="28" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="700">DATA SOURCES</text>
+    <rect x="14" y="44" width="138" height="26" rx="5" fill="#1E293B"/>
+    <text x="83" y="61" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="11.5">Order OLTP DB</text>
+    <rect x="14" y="78" width="138" height="26" rx="5" fill="#1E293B"/>
+    <text x="83" y="95" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="11.5">CRM / ERP API</text>
+    <rect x="14" y="112" width="138" height="26" rx="5" fill="#1E293B"/>
+    <text x="83" y="129" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="11.5">CSV / Flat Files</text>
+  </g>
+
+  <line x1="200" y1="141" x2="232" y2="141" stroke="#3B82F6" stroke-width="2" marker-end="url(#arrow-etl)"/>
+  <text x="216" y="129" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">E</text>
+
+  <!-- Step 2: Dedicated Staging & Transformation Engine -->
+  <g transform="translate(236, 66)">
+    <rect width="386" height="150" rx="10" fill="#172554" stroke="#3B82F6" stroke-width="1.5"/>
+    <text x="193" y="28" text-anchor="middle" fill="#93C5FD" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="700">EXTERNAL ETL SERVER / STAGING ENGINE</text>
+    <text x="193" y="45" text-anchor="middle" fill="#CBD5E1" font-family="Inter, Segoe UI, sans-serif" font-size="11">(Spark, Informatica, Talend, or Python Worker)</text>
+
+    <rect x="16" y="60" width="108" height="72" rx="7" fill="#0F172A" stroke="#2563EB"/>
+    <text x="70" y="84" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="12" font-weight="600">1. Staging</text>
+    <text x="70" y="103" text-anchor="middle" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="10.5">Parse &amp; Buffer</text>
+    <text x="70" y="118" text-anchor="middle" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="10.5">Raw Extracts</text>
+
+    <rect x="139" y="60" width="108" height="72" rx="7" fill="#0F172A" stroke="#2563EB"/>
+    <text x="193" y="84" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="12" font-weight="600">2. Cleanse</text>
+    <text x="193" y="103" text-anchor="middle" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="10.5">PII Masking &amp;</text>
+    <text x="193" y="118" text-anchor="middle" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="10.5">Deduplication</text>
+
+    <rect x="262" y="60" width="108" height="72" rx="7" fill="#0F172A" stroke="#2563EB"/>
+    <text x="316" y="84" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="12" font-weight="600">3. Conform</text>
+    <text x="316" y="103" text-anchor="middle" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="10.5">Join, Aggregate</text>
+    <text x="316" y="118" text-anchor="middle" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="10.5">&amp; Schema Map</text>
+  </g>
+
+  <line x1="624" y1="141" x2="656" y2="141" stroke="#3B82F6" stroke-width="2" marker-end="url(#arrow-etl)"/>
+  <text x="640" y="129" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">L</text>
+
+  <!-- Step 3: Target Data Warehouse -->
+  <g transform="translate(660, 66)">
+    <rect width="208" height="150" rx="10" fill="#0F172A" stroke="#38BDF8" stroke-width="1.3"/>
+    <text x="104" y="28" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="700">DATA WAREHOUSE</text>
+    <rect x="16" y="48" width="176" height="84" rx="7" fill="#1E293B" stroke="#334155"/>
+    <text x="104" y="75" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="12.5" font-weight="700">Curated Tables Only</text>
+    <text x="104" y="95" text-anchor="middle" fill="#CBD5E1" font-family="Inter, Segoe UI, sans-serif" font-size="11">Ready for BI Queries</text>
+    <text x="104" y="114" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">Pre-validated &amp; Masked</text>
+  </g>
+
+  <text x="32" y="241" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="11">Trade-off: Ideal untuk masking PII sebelum masuk warehouse, namun perubahan skema membutuhkan update pipeline transformasi.</text>
+</svg>

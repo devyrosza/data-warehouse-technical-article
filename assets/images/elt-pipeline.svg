@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" width="900" height="260" role="img" aria-labelledby="elt-title elt-desc">
+  <title id="elt-title">ELT Pipeline Flow Diagram</title>
+  <desc id="elt-desc">Modern Extract, Load, Transform pipeline where raw data is ingested directly into the cloud data warehouse and transformed in-place using SQL and dbt.</desc>
+  <defs>
+    <marker id="arrow-elt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+    </marker>
+  </defs>
+
+  <rect width="900" height="260" rx="14" fill="#0B1120"/>
+  <rect x="1" y="1" width="898" height="258" rx="13" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+
+  <text x="32" y="34" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="1.2">ELT PATTERN: EXTRACT → LOAD → TRANSFORM (IN-WAREHOUSE)</text>
+  <rect x="640" y="18" width="228" height="24" rx="12" fill="#172554" stroke="#3B82F6"/>
+  <text x="754" y="34" text-anchor="middle" fill="#93C5FD" font-family="JetBrains Mono, Consolas, monospace" font-size="10">TRANSFORM INSIDE CLOUD DW</text>
+
+  <!-- Step 1: Sources -->
+  <g transform="translate(32, 66)">
+    <rect width="166" height="150" rx="10" fill="#0F172A" stroke="#334155" stroke-width="1.2"/>
+    <text x="83" y="28" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="700">DATA SOURCES</text>
+    <rect x="14" y="44" width="138" height="26" rx="5" fill="#1E293B"/>
+    <text x="83" y="61" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="11.5">Order OLTP DB</text>
+    <rect x="14" y="78" width="138" height="26" rx="5" fill="#1E293B"/>
+    <text x="83" y="95" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="11.5">Payment Webhooks</text>
+    <rect x="14" y="112" width="138" height="26" rx="5" fill="#1E293B"/>
+    <text x="83" y="129" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="11.5">Clickstream JSON</text>
+  </g>
+
+  <line x1="200" y1="141" x2="238" y2="141" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow-elt)"/>
+  <text x="219" y="129" text-anchor="middle" fill="#93C5FD" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">E+L</text>
+
+  <!-- Step 2: Inside Cloud Data Warehouse -->
+  <g transform="translate(242, 66)">
+    <rect width="626" height="150" rx="10" fill="#0F172A" stroke="#3B82F6" stroke-width="1.6"/>
+    <text x="20" y="26" fill="#60A5FA" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="700">INSIDE CLOUD DATA WAREHOUSE (STORAGE + MPP COMPUTE)</text>
+
+    <!-- Raw Layer -->
+    <rect x="20" y="42" width="174" height="90" rx="8" fill="#1E293B" stroke="#475569"/>
+    <text x="107" y="66" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="12.5" font-weight="600">Raw / Landing Zone</text>
+    <text x="107" y="85" text-anchor="middle" fill="#CBD5E1" font-family="Inter, Segoe UI, sans-serif" font-size="10.5">Immutable Raw Data</text>
+    <text x="107" y="102" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">raw.orders, raw.payments</text>
+    <text x="107" y="119" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">Fast Ingestion</text>
+
+    <line x1="196" y1="87" x2="224" y2="87" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#arrow-elt)"/>
+
+    <!-- Transform Layer -->
+    <rect x="228" y="42" width="178" height="90" rx="8" fill="#172554" stroke="#3B82F6" stroke-width="1.3"/>
+    <text x="317" y="66" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="12.5" font-weight="700">In-DW Transform (T)</text>
+    <text x="317" y="85" text-anchor="middle" fill="#CBD5E1" font-family="Inter, Segoe UI, sans-serif" font-size="10.5">Modular SQL / dbt DAG</text>
+    <text x="317" y="102" text-anchor="middle" fill="#93C5FD" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">stg_* → int_* models</text>
+    <text x="317" y="119" text-anchor="middle" fill="#93C5FD" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">Uses DW MPP Engine</text>
+
+    <line x1="408" y1="87" x2="436" y2="87" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#arrow-elt)"/>
+
+    <!-- Curated Layer -->
+    <rect x="440" y="42" width="166" height="90" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="1.2"/>
+    <text x="523" y="66" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="12.5" font-weight="600">Analytics Core</text>
+    <text x="523" y="85" text-anchor="middle" fill="#CBD5E1" font-family="Inter, Segoe UI, sans-serif" font-size="10.5">Fact &amp; Dim Tables</text>
+    <text x="523" y="102" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">dw.fact_sales</text>
+    <text x="523" y="119" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">Ready for Data Marts</text>
+  </g>
+
+  <text x="32" y="241" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="11">Keunggulan: Data mentah tersimpan utuh sehingga transformasi dapat diulang (re-run) kapan saja saat logika bisnis berubah.</text>
+</svg>

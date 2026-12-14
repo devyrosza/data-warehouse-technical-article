@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" width="900" height="460" role="img" aria-labelledby="star-title star-desc">
+  <title id="star-title">Star Schema Diagram for E-Commerce Sales</title>
+  <desc id="star-desc">Dimensional star schema with central fact_sales table connected to dim_date, dim_customer, dim_product, and dim_payment dimension tables.</desc>
+
+  <rect width="900" height="460" rx="14" fill="#0B1120"/>
+  <rect x="1" y="1" width="898" height="458" rx="13" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+
+  <text x="32" y="34" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="1.2">STAR SCHEMA: E-COMMERCE SALES DIMENSIONAL MODEL</text>
+
+  <!-- Relationship Lines (drawn behind tables) -->
+  <!-- dim_date -> fact_sales -->
+  <path d="M 272 135 L 330 135 L 330 185" fill="none" stroke="#3B82F6" stroke-width="1.8"/>
+  <text x="282" y="128" fill="#60A5FA" font-family="JetBrains Mono, Consolas, monospace" font-size="10">1</text>
+  <text x="320" y="176" fill="#60A5FA" font-family="JetBrains Mono, Consolas, monospace" font-size="10">N</text>
+
+  <!-- dim_product -> fact_sales -->
+  <path d="M 628 135 L 570 135 L 570 185" fill="none" stroke="#3B82F6" stroke-width="1.8"/>
+  <text x="612" y="128" fill="#60A5FA" font-family="JetBrains Mono, Consolas, monospace" font-size="10">1</text>
+  <text x="576" y="176" fill="#60A5FA" font-family="JetBrains Mono, Consolas, monospace" font-size="10">N</text>
+
+  <!-- dim_customer -> fact_sales -->
+  <path d="M 272 345 L 330 345 L 330 295" fill="none" stroke="#3B82F6" stroke-width="1.8"/>
+  <text x="282" y="338" fill="#60A5FA" font-family="JetBrains Mono, Consolas, monospace" font-size="10">1</text>
+  <text x="320" y="310" fill="#60A5FA" font-family="JetBrains Mono, Consolas, monospace" font-size="10">N</text>
+
+  <!-- dim_payment -> fact_sales -->
+  <path d="M 628 345 L 570 345 L 570 295" fill="none" stroke="#3B82F6" stroke-width="1.8"/>
+  <text x="612" y="338" fill="#60A5FA" font-family="JetBrains Mono, Consolas, monospace" font-size="10">1</text>
+  <text x="576" y="310" fill="#60A5FA" font-family="JetBrains Mono, Consolas, monospace" font-size="10">N</text>
+
+  <!-- Central Table: fact_sales -->
+  <g transform="translate(310, 120)">
+    <rect width="280" height="236" rx="10" fill="#172554" stroke="#3B82F6" stroke-width="1.8"/>
+    <rect width="280" height="36" rx="10" fill="#1D4ED8"/>
+    <rect y="26" width="280" height="10" fill="#1D4ED8"/>
+    <text x="140" y="23" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="700">fact_sales</text>
+
+    <text x="16" y="58" fill="#FDE68A" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="600">PK</text>
+    <text x="44" y="58" fill="#F8FAFC" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5">sales_sk (INT64)</text>
+
+    <line x1="14" y1="68" x2="266" y2="68" stroke="#2563EB" stroke-width="0.8"/>
+
+    <text x="16" y="86" fill="#7DD3FC" font-family="JetBrains Mono, Consolas, monospace" font-size="11">FK</text>
+    <text x="44" y="86" fill="#E2E8F0" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5">date_key (INT)</text>
+
+    <text x="16" y="106" fill="#7DD3FC" font-family="JetBrains Mono, Consolas, monospace" font-size="11">FK</text>
+    <text x="44" y="106" fill="#E2E8F0" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5">customer_key (INT64)</text>
+
+    <text x="16" y="126" fill="#7DD3FC" font-family="JetBrains Mono, Consolas, monospace" font-size="11">FK</text>
+    <text x="44" y="126" fill="#E2E8F0" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5">product_key (INT64)</text>
+
+    <text x="16" y="146" fill="#7DD3FC" font-family="JetBrains Mono, Consolas, monospace" font-size="11">FK</text>
+    <text x="44" y="146" fill="#E2E8F0" font-family="JetBrains Mono, Consolas, monospace" font-size="11.5">payment_key (INT64)</text>
+
+    <line x1="14" y1="156" x2="266" y2="156" stroke="#2563EB" stroke-width="0.8"/>
+
+    <text x="16" y="175" fill="#93C5FD" font-family="JetBrains Mono, Consolas, monospace" font-size="11">order_date (PARTITION KEY)</text>
+    <text x="16" y="194" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="11">quantity • unit_price</text>
+    <text x="16" y="213" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="11">discount_amount • net_amount</text>
+  </g>
+
+  <!-- Top Left: dim_date -->
+  <g transform="translate(32, 62)">
+    <rect width="240" height="156" rx="9" fill="#0F172A" stroke="#334155" stroke-width="1.3"/>
+    <rect width="240" height="32" rx="9" fill="#1E293B"/>
+    <rect y="22" width="240" height="10" fill="#1E293B"/>
+    <text x="120" y="21" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono, Consolas, monospace" font-size="12" font-weight="700">dim_date</text>
+    <text x="14" y="52" fill="#FDE68A" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5">PK</text>
+    <text x="38" y="52" fill="#F8FAFC" font-family="JetBrains Mono, Consolas, monospace" font-size="11">date_key (YYYYMMDD)</text>
+    <text x="14" y="72" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="11">full_date (DATE)</text>
+    <text x="14" y="92" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="11">day_of_week • is_weekend</text>
+    <text x="14" y="112" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="11">month_num • month_name</text>
+    <text x="14" y="132" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="11">quarter • fiscal_year</text>
+  </g>
+
+  <!-- Top Right: dim_product -->
+  <g transform="translate(628, 62)">
+    <rect width="240" height="156" rx="9" fill="#0F172A" stroke="#334155" stroke-width="1.3"/>
+    <rect width="240" height="32" rx="9" fill="#1E293B"/>
+    <rect y="22" width="240" height="10" fill="#1E293B"/>
+    <text x="120" y="21" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono, Consolas, monospace" font-size="12" font-weight="700">dim_product</text>
+    <text x="14" y="52" fill="#FDE68A" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5">PK</text>
+    <text x="38" y="52" fill="#F8FAFC" font-family="JetBrains Mono, Consolas, monospace" font-size="11">product_key (Surrogate)</text>
+    <text x="14" y="72" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="11">product_id (Natural SKU)</text>
+    <text x="14" y="92" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="11">product_name • brand</text>
+    <text x="14" y="112" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="11">category • sub_category</text>
+    <text x="14" y="132" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="11">unit_cost • is_active</text>
+  </g>
+
+  <!-- Bottom Left: dim_customer -->
+  <g transform="translate(32, 266)">
+    <rect width="240" height="162" rx="9" fill="#0F172A" stroke="#334155" stroke-width="1.3"/>
+    <rect width="240" height="32" rx="9" fill="#1E293B"/>
+    <rect y="22" width="240" height="10" fill="#1E293B"/>
+    <text x="120" y="21" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono, Consolas, monospace" font-size="12" font-weight="700">dim_customer</text>
+    <text x="14" y="52" fill="#FDE68A" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5">PK</text>
+    <text x="38" y="52" fill="#F8FAFC" font-family="JetBrains Mono, Consolas, monospace" font-size="11">customer_key (Surrogate)</text>
+    <text x="14" y="72" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="11">customer_id (Natural ID)</text>
+    <text x="14" y="92" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="11">segment_tier • city • province</text>
+    <text x="14" y="112" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="11">registration_date</text>
+    <text x="14" y="132" fill="#93C5FD" font-family="JetBrains Mono, Consolas, monospace" font-size="10">SCD Type 2: valid_from/to</text>
+  </g>
+
+  <!-- Bottom Right: dim_payment -->
+  <g transform="translate(628, 266)">
+    <rect width="240" height="162" rx="9" fill="#0F172A" stroke="#334155" stroke-width="1.3"/>
+    <rect width="240" height="32" rx="9" fill="#1E293B"/>
+    <rect y="22" width="240" height="10" fill="#1E293B"/>
+    <text x="120" y="21" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono, Consolas, monospace" font-size="12" font-weight="700">dim_payment</text>
+    <text x="14" y="52" fill="#FDE68A" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5">PK</text>
+    <text x="38" y="52" fill="#F8FAFC" font-family="JetBrains Mono, Consolas, monospace" font-size="11">payment_key (Surrogate)</text>
+    <text x="14" y="72" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="11">payment_method (QRIS/VA/CC)</text>
+    <text x="14" y="92" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="11">provider_name</text>
+    <text x="14" y="112" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="11">installment_flag</text>
+    <text x="14" y="132" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="11">settlement_channel</text>
+  </g>
+</svg>

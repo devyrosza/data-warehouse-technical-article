@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-labelledby="hero-title hero-desc">
+  <title id="hero-title">Modern Data Warehouse Architecture Overview</title>
+  <desc id="hero-desc">End-to-end modern data warehouse architecture flowing from operational sources through ELT ingestion, cloud data warehouse storage and compute, to data marts and BI dashboards.</desc>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#1E293B" stroke-width="0.8"/>
+    </pattern>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3B82F6"/>
+    </marker>
+    <marker id="arrow-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="360" rx="14" fill="#0B1120"/>
+  <rect width="960" height="360" rx="14" fill="url(#grid)" opacity="0.7"/>
+  <rect x="1" y="1" width="958" height="358" rx="13" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+
+  <!-- Top Header Strip -->
+  <text x="32" y="34" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="1.2">MODERN DATA WAREHOUSE REFERENCE ARCHITECTURE</text>
+  <rect x="760" y="19" width="168" height="22" rx="11" fill="#172554" stroke="#2563EB" stroke-width="1"/>
+  <text x="844" y="34" text-anchor="middle" fill="#93C5FD" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="600">ELT + STAR SCHEMA</text>
+
+  <!-- Tier 1: Operational Sources -->
+  <g transform="translate(32, 62)">
+    <rect width="184" height="266" rx="10" fill="#0F172A" stroke="#334155" stroke-width="1.2"/>
+    <text x="92" y="26" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="700" letter-spacing="0.8">01. SOURCE SYSTEMS</text>
+    <line x1="16" y1="38" x2="168" y2="38" stroke="#1E293B" stroke-width="1"/>
+
+    <rect x="16" y="52" width="152" height="42" rx="7" fill="#1E293B" stroke="#334155"/>
+    <text x="92" y="71" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="12.5" font-weight="600">Order System (OLTP)</text>
+    <text x="92" y="86" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="10">PostgreSQL / Transactions</text>
+
+    <rect x="16" y="104" width="152" height="42" rx="7" fill="#1E293B" stroke="#334155"/>
+    <text x="92" y="123" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="12.5" font-weight="600">Customer &amp; CRM</text>
+    <text x="92" y="138" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="10">User Profiles &amp; Segments</text>
+
+    <rect x="16" y="156" width="152" height="42" rx="7" fill="#1E293B" stroke="#334155"/>
+    <text x="92" y="175" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="12.5" font-weight="600">Product Catalog</text>
+    <text x="92" y="190" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="10">SKU / Category / Pricing</text>
+
+    <rect x="16" y="208" width="152" height="42" rx="7" fill="#1E293B" stroke="#334155"/>
+    <text x="92" y="227" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="12.5" font-weight="600">Payment Gateway</text>
+    <text x="92" y="242" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="10">JSON Events / Settlement</text>
+  </g>
+
+  <!-- Arrow Tier 1 -> Tier 2 -->
+  <line x1="218" y1="195" x2="252" y2="195" stroke="#3B82F6" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+  <!-- Tier 2: Ingestion & Staging -->
+  <g transform="translate(256, 62)">
+    <rect width="176" height="266" rx="10" fill="#0F172A" stroke="#334155" stroke-width="1.2"/>
+    <text x="88" y="26" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="700" letter-spacing="0.8">02. INGESTION &amp; ELT</text>
+    <line x1="16" y1="38" x2="160" y2="38" stroke="#1E293B" stroke-width="1"/>
+
+    <rect x="16" y="56" width="144" height="58" rx="7" fill="#1E293B" stroke="#2563EB" stroke-width="1.2"/>
+    <text x="88" y="78" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="12.5" font-weight="600">Extract &amp; Load</text>
+    <text x="88" y="94" text-anchor="middle" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="11">Batch / CDC Sync</text>
+    <text x="88" y="108" text-anchor="middle" fill="#60A5FA" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">Raw Staging Landing</text>
+
+    <line x1="88" y1="116" x2="88" y2="144" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#arrow-sky)"/>
+
+    <rect x="16" y="148" width="144" height="100" rx="7" fill="#172554" stroke="#3B82F6" stroke-width="1.4"/>
+    <text x="88" y="172" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="12.5" font-weight="700">SQL Transform (dbt)</text>
+    <text x="88" y="191" text-anchor="middle" fill="#CBD5E1" font-family="Inter, Segoe UI, sans-serif" font-size="11">• Deduplication</text>
+    <text x="88" y="207" text-anchor="middle" fill="#CBD5E1" font-family="Inter, Segoe UI, sans-serif" font-size="11">• Schema Enforcement</text>
+    <text x="88" y="223" text-anchor="middle" fill="#CBD5E1" font-family="Inter, Segoe UI, sans-serif" font-size="11">• Surrogate Keys</text>
+    <text x="88" y="239" text-anchor="middle" fill="#93C5FD" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">Data Quality Tests</text>
+  </g>
+
+  <!-- Arrow Tier 2 -> Tier 3 -->
+  <line x1="434" y1="195" x2="468" y2="195" stroke="#3B82F6" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+  <!-- Tier 3: Cloud Data Warehouse -->
+  <g transform="translate(472, 62)">
+    <rect width="234" height="266" rx="10" fill="#0F172A" stroke="#3B82F6" stroke-width="1.6"/>
+    <text x="117" y="26" text-anchor="middle" fill="#60A5FA" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="700" letter-spacing="0.8">03. CLOUD DATA WAREHOUSE</text>
+    <line x1="16" y1="38" x2="218" y2="38" stroke="#1E293B" stroke-width="1"/>
+
+    <rect x="16" y="52" width="202" height="58" rx="7" fill="#1E293B" stroke="#334155"/>
+    <text x="117" y="72" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="12.5" font-weight="600">Decoupled MPP Compute</text>
+    <text x="117" y="89" text-anchor="middle" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="11">BigQuery / Snowflake / Redshift</text>
+    <text x="117" y="103" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">Elastic Auto-Scaling Clusters</text>
+
+    <rect x="16" y="122" width="202" height="72" rx="7" fill="#172554" stroke="#2563EB" stroke-width="1.2"/>
+    <text x="117" y="142" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="12.5" font-weight="700">Star Schema Core</text>
+    <text x="117" y="160" text-anchor="middle" fill="#CBD5E1" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5">fact_sales (Grain: Order Item)</text>
+    <text x="117" y="177" text-anchor="middle" fill="#93C5FD" font-family="JetBrains Mono, Consolas, monospace" font-size="10">dim_customer • dim_product • dim_date</text>
+
+    <rect x="16" y="206" width="202" height="44" rx="7" fill="#1E293B" stroke="#334155"/>
+    <text x="117" y="225" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="12" font-weight="600">Physical Optimization</text>
+    <text x="117" y="241" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, Consolas, monospace" font-size="10">Partitioning • Clustering • Columnar</text>
+  </g>
+
+  <!-- Arrow Tier 3 -> Tier 4 -->
+  <line x1="708" y1="195" x2="742" y2="195" stroke="#3B82F6" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+  <!-- Tier 4: Data Marts & BI -->
+  <g transform="translate(746, 62)">
+    <rect width="182" height="266" rx="10" fill="#0F172A" stroke="#334155" stroke-width="1.2"/>
+    <text x="91" y="26" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="700" letter-spacing="0.8">04. MARTS &amp; BI</text>
+    <line x1="16" y1="38" x2="166" y2="38" stroke="#1E293B" stroke-width="1"/>
+
+    <rect x="16" y="54" width="150" height="58" rx="7" fill="#1E293B" stroke="#334155"/>
+    <text x="91" y="75" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="12.5" font-weight="600">Sales Data Mart</text>
+    <text x="91" y="92" text-anchor="middle" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="10.5">Revenue &amp; Margin KPI</text>
+    <text x="91" y="105" text-anchor="middle" fill="#60A5FA" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">Pre-Aggregated Views</text>
+
+    <rect x="16" y="124" width="150" height="58" rx="7" fill="#1E293B" stroke="#334155"/>
+    <text x="91" y="145" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="12.5" font-weight="600">Marketing Mart</text>
+    <text x="91" y="162" text-anchor="middle" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="10.5">Cohort &amp; RFM Segments</text>
+    <text x="91" y="175" text-anchor="middle" fill="#60A5FA" font-family="JetBrains Mono, Consolas, monospace" font-size="9.5">Campaign Attribution</text>
+
+    <rect x="16" y="194" width="150" height="56" rx="7" fill="#172554" stroke="#38BDF8" stroke-width="1.2"/>
+    <text x="91" y="216" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="12.5" font-weight="700">BI &amp; Executive UI</text>
+    <text x="91" y="234" text-anchor="middle" fill="#BAE6FD" font-family="Inter, Segoe UI, sans-serif" font-size="10.5">Looker / Power BI / SQL</text>
+  </g>
+</svg>

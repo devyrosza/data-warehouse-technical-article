@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>From Raw Data to Business Intelligence: Understanding Modern Data Warehouse Architecture | Data Engineering Notes</title>
+  <meta name="description" content="Panduan teknis komprehensif mengenai Cloud Data Warehouse, ETL vs ELT, Physical Design, Star Schema, Partitioning, Clustering, Implementasi, dan Data Mart Development dengan studi kasus E-Commerce.">
+  <meta name="author" content="Devy Roszalina Putri">
+
+  <!-- Prevent theme flash on initial load -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('den_theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <!-- Reading Progress Bar -->
+  <div class="reading-progress" aria-hidden="true">
+    <div class="reading-progress__bar" id="reading-progress-bar"></div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#hero" class="brand" aria-label="Data Engineering Notes Home">
+        <span class="brand__mark" aria-hidden="true">DW</span>
+        <span>Data Engineering Notes</span>
+      </a>
+
+      <div class="nav-group">
+        <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
+          <a href="#hero" class="nav-link">Home</a>
+          <a href="#article" class="nav-link">Article</a>
+          <a href="#about" class="nav-link">About</a>
+          <a href="https://github.com/username/data-warehouse-technical-article" class="nav-link nav-link--github" target="_blank" rel="noopener noreferrer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+            </svg>
+            <span>GitHub</span>
+          </a>
+        </nav>
+
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <svg class="theme-icon--moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="theme-icon--sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primary-nav">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+      <div class="container">
+        <div class="hero__content">
+          <span class="category-badge">
+            <span class="category-badge__dot" aria-hidden="true"></span>
+            Data Engineering | Technical Article
+          </span>
+          <h1 class="hero__title">From Raw Data to Business Intelligence: Understanding Modern Data Warehouse Architecture</h1>
+          <p class="hero__subtitle">A Practical Guide to Cloud Data Warehouse, ETL/ELT, Physical Design, Implementation, and Data Mart Development.</p>
+
+          <div class="hero__meta">
+            <span class="meta-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              Author: <strong>Devy Roszalina Putri</strong>
+            </span>
+            <span class="meta-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              Reading time: <strong id="reading-time">18 min read</strong>
+            </span>
+            <span class="meta-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              Scope: <strong>Cloud DW • Modeling • Data Marts</strong>
+            </span>
+          </div>
+
+          <div class="hero__actions">
+            <a href="#introduction" class="btn btn--primary">Mulai Membaca</a>
+            <a href="#chapter-4" class="btn btn--secondary">Lihat Studi Kasus E-Commerce</a>
+          </div>
+        </div>
+
+        <figure class="hero__illustration">
+          <img src="assets/images/hero-architecture.svg" alt="Arsitektur Modern Data Warehouse dari Operational Sources menuju Cloud Data Warehouse, Data Mart, dan BI Dashboard" width="960" height="360">
+        </figure>
+      </div>
+    </section>
+
+    <!-- Article & Sidebar Layout -->
+    <div class="article-shell">
+      <div class="container">
+        <div class="article-layout">
+          <!-- Main Article Column -->
+          <article class="article-content" id="article">
+            <!-- Mobile Collapsible ToC -->
+            <details class="mobile-toc" id="mobile-toc">
+              <summary>Daftar Isi Artikel</summary>
+              <ul class="toc-list mobile-toc__list" id="mobile-toc-list"></ul>
+            </details>
+
+            <!-- Introduction -->
+            <section class="article-section" id="sec-introduction">
+              <span class="chapter-kicker">Pendahuluan</span>
+              <h2 id="introduction" data-toc-title="Introduction">Mengapa Data Mentah Saja Tidak Cukup untuk Pengambilan Keputusan</h2>
+
+              <p>Dalam operasional bisnis modern, hampir setiap interaksi digital menghasilkan jejak data baru. Sebuah transaksi pembelian di aplikasi e-commerce, misalnya, tidak hanya mencatat nomor pesanan di sistem <em>checkout</em>, tetapi juga memperbarui profil pelanggan di CRM, mengubah stok pada sistem katalog produk, serta memicu <em>webhook</em> status pembayaran dari <em>payment gateway</em>. Pertumbuhan volume, kecepatan (<em>velocity</em>), dan keragaman format data ini sering mendorong perusahaan untuk segera membangun dashboard Business Intelligence (BI) di atas basis data yang sudah ada.</p>
+
+              <p>Namun dalam praktiknya, data mentah yang langsung diambil dari sistem operasional hampir tidak pernah siap pakai untuk kebutuhan analisis. Ada beberapa alasan mendasar di balik kendala tersebut:</p>
+              <ul>
+                <li><strong>Struktur berorientasi transaksi, bukan agregasi:</strong> Basis data operasional dirancang dalam bentuk tabel ternormalisasi untuk memproses baca-tulis per baris secara cepat. Menjalankan query analitik yang menggabungkan delapan tabel dan memindai jutaan baris transaksi secara langsung di database produksi berisiko menurunkan performa aplikasi pelanggan.</li>
+                <li><strong>Kualitas data yang belum seragam:</strong> Data mentah kerap mengandung duplikasi akibat mekanisme <em>retry</em> jaringan, inkonsistensi format zona waktu (seperti pencampuran UTC dan WIB), nilai mata uang yang belum terstandarisasi, hingga atribut kosong (<code>NULL</code>) pada catatan historis.</li>
+                <li><strong>Fenomena <em>Data Silos</em> antar sistem:</strong> Informasi pelanggan tersimpan di CRM, riwayat pembayaran berada di sistem keuangan, dan detail SKU dikelola di aplikasi inventaris. Tanpa integrasi terpusat, tim Sales dan Marketing berpotensi menghitung metrik pendapatan yang berbeda karena menggunakan definisi status pesanan yang tidak sama.</li>
+              </ul>
+
+              <p>Di sinilah <strong>Data Warehouse</strong> memainkan peran sentral sebagai fondasi analitik organisasi. Data Warehouse mengonsolidasikan data dari berbagai sistem sumber yang terpisah, menyeragamkan definisi bisnis serta tipe datanya, menyimpan riwayat perubahan dari waktu ke waktu, dan menyajikannya sebagai <em>single source of truth</em> bagi seluruh pemangku kepentingan.</p>
+
+              <div class="callout callout--info">
+                <p class="callout__title">Peta Jalan Artikel Ini</p>
+                <p>Artikel teknis ini membahas arsitektur Data Warehouse modern secara berurutan dan terhubung: dimulai dari paradigma <strong>Cloud Data Warehouse &amp; ETL/ELT</strong> (Bab 1), dilanjutkan ke <strong>Physical Design &amp; Implementasi</strong> untuk efisiensi performa dan biaya (Bab 2), penyajian terfokus melalui <strong>Data Mart Development</strong> (Bab 3), hingga <strong>Studi Kasus End-to-End E-Commerce Sales Data Warehouse</strong> (Bab 4) yang menyatukan seluruh konsep ke dalam alur produksi nyata.</p>
+              </div>
+            </section>
+
+            <!-- Chapter 1 -->
+            <section class="article-section" id="sec-chapter-1">
+              <span class="chapter-kicker">Chapter 01</span>
+              <h2 id="chapter-1" data-toc-title="1. Cloud DW &amp; ETL/ELT">Cloud Data Warehouse &amp; ETL/ELT</h2>
+
+              <h3 id="ch1-definition" data-toc-title="1.1 Pengertian Data Warehouse">1.1 Pengertian Data Warehouse</h3>
+              <p>Secara konseptual, <strong>Data Warehouse</strong> adalah repositori data terpusat yang dibangun khusus untuk mendukung aktivitas pelaporan, analisis historis, dan pengambilan keputusan bisnis (<em>decision support</em>). Dalam literatur klasik, Bill Inmon (2005) merumuskan empat karakteristik utama Data Warehouse:</p>
+              <ul>
+                <li><strong>Subject-Oriented:</strong> Data diorganisasikan berdasarkan subjek bisnis utama seperti <em>Pelanggan</em>, <em>Produk</em>, dan <em>Penjualan</em>, bukan berdasarkan modul aplikasi teknis.</li>
+                <li><strong>Integrated:</strong> Seluruh data dari sumber yang beragam disatukan dengan konvensi penamaan, satuan ukuran, dan kode status yang konsisten.</li>
+                <li><strong>Time-Variant:</strong> Setiap catatan analitik memiliki dimensi waktu yang eksplisit sehingga tren bulanan atau tahunan dapat ditelusuri tanpa menimpa kondisi masa lalu.</li>
+                <li><strong>Non-Volatile:</strong> Setelah data masuk ke lapisan terkurasi Data Warehouse, data tidak diubah atau dihapus secara acak seperti pada transaksi operasional; pembaruan dilakukan secara terkontrol melalui <em>pipeline</em> terjadwal.</li>
+              </ul>
+              <p>Melengkapi perspektif tersebut, Ralph Kimball dan Margy Ross (2013) menekankan bahwa Data Warehouse harus menyajikan data dalam model dimensional yang mudah dipahami oleh pengguna bisnis serta cepat dieksekusi oleh perangkat BI.</p>
+
+              <h3 id="ch1-oltp-vs-olap" data-toc-title="1.2 OLTP vs Data Warehouse">1.2 Perbedaan Database Operasional (OLTP) dan Data Warehouse (OLAP)</h3>
+              <p>Kesalahan umum yang sering muncul pada tahap awal pengembangan sistem adalah menyamakan fungsi basis data operasional (<em>Online Transaction Processing</em> / OLTP) dengan Data Warehouse (<em>Online Analytical Processing</em> / OLAP). Keduanya memiliki pola akses disk, model skema, dan tujuan optimasi yang bertolak belakang.</p>
+
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Aspek Perbandingan</th>
+                      <th>Database Operasional (OLTP)</th>
+                      <th>Data Warehouse (OLAP)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Tujuan Utama</strong></td>
+                      <td>Menjalankan transaksi harian aplikasi (checkout, registrasi, update stok).</td>
+                      <td>Analisis historis, agregasi skala besar, pelaporan BI, dan <em>data science</em>.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Pola Beban Kerja</strong></td>
+                      <td>Banyak operasi baca/tulis (<code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>) berdurasi milidetik pada sedikit baris.</td>
+                      <td>Dominan operasi baca (<code>SELECT</code>) kompleks dengan <code>JOIN</code> dan agregasi di jutaan hingga miliaran baris.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Model Skema</strong></td>
+                      <td>Sangat ternormalisasi (3NF) untuk meminimalkan redundansi dan menjaga integritas tulis.</td>
+                      <td>Denormalisasi / Dimensional (<em>Star Schema</em> / <em>Snowflake Schema</em>) untuk kecepatan baca.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Format Penyimpanan</strong></td>
+                      <td>Umumnya <em>row-oriented</em> agar seluruh atribut satu transaksi terbaca dalam satu operasi I/O.</td>
+                      <td>Umumnya <em>columnar</em> agar query analitik hanya membaca kolom yang diminta.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Kedalaman Historis</strong></td>
+                      <td>Menyimpan kondisi terkini (<em>current state</em>); data lama sering diarsipkan.</td>
+                      <td>Menyimpan histori jangka panjang (tahunan) guna analisis tren dan perbandingan periode.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Contoh Teknologi</strong></td>
+                      <td>PostgreSQL, MySQL, Oracle DB, SQL Server.</td>
+                      <td>Google BigQuery, Amazon Redshift, Snowflake.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3 id="ch1-cloud-dw" data-toc-title="1.3 Konsep &amp; Keuntungan Cloud DW">1.3 Konsep, Karakteristik, dan Keuntungan Cloud Data Warehouse</h3>
+              <p>Pada era <em>on-premise</em>, membangun Data Warehouse menuntut investasi perangkat keras di muka, perencanaan kapasitas server yang kaku, serta pemeliharaan fisik oleh administrator basis data. <strong>Cloud Data Warehouse</strong> mengubah paradigma tersebut menjadi layanan terkelola (<em>managed service</em>) di infrastruktur cloud dengan penyimpanan objek terdistribusi dan komputasi elastis.</p>
+
+              <p>Beberapa karakteristik arsitektural yang membuat Cloud Data Warehouse unggul dibandingkan arsitektur tradisional meliputi:</p>
+              <ul>
+                <li><strong>Pemisahan Storage dan Compute (<em>Decoupled Architecture</em>):</strong> Kapasitas penyimpanan data dapat tumbuh hingga skala petabyte di <em>cloud object storage</em> tanpa harus membeli node komputasi tambahan. Sebaliknya, kapasitas CPU/memori dapat dinaikkan secara instan saat jam sibuk dan diturunkan kembali saat malam hari.</li>
+                <li><strong>Penyimpanan Kolumnar &amp; Kompresi Tinggi:</strong> Menyimpan nilai per kolom secara berdekatan memungkinkan rasio kompresi tinggi (seperti <em>Run-Length Encoding</em> atau <em>Dictionary Encoding</em>) sekaligus memangkas volume data yang dipindai saat hanya 4 dari 50 kolom yang dipilih dalam query.</li>
+                <li><strong>Massively Parallel Processing (MPP):</strong> Sebuah query analitik dipecah secara otomatis menjadi tugas-tugas kecil yang dieksekusi serentak oleh puluhan hingga ratusan node pekerja (<em>worker nodes</em>).</li>
+                <li><strong>Elastisitas &amp; Isolasi Beban Kerja:</strong> Tim Engineering dapat menjalankan <em>pipeline</em> transformasi berat di satu klaster komputasi sementara tim eksekutif membuka dashboard BI di klaster terpisah, sehingga keduanya tidak saling berebut sumber daya.</li>
+                <li><strong>Model Biaya Fleksibel (<em>Pay-as-You-Go</em>):</strong> Organisasi hanya membayar ruang penyimpanan aktual serta komputasi atau jumlah data yang benar-benar dipindai.</li>
+              </ul>
+
+              <h3 id="ch1-platforms" data-toc-title="1.4 Platform Cloud DW Populer">1.4 Perbandingan Platform: BigQuery, Amazon Redshift, dan Snowflake</h3>
+              <p>Meskipun sama-sama mengadopsi eksekusi paralel dan penyimpanan kolumnar, tiga platform Cloud Data Warehouse terkemuka memiliki pendekatan arsitektur dan manajemen komputasi yang khas (Google Cloud, n.d.-a; Amazon Web Services, n.d.-a; Snowflake Inc., n.d.-a):</p>
+
+              <div class="card-grid">
+                <div class="info-card">
+                  <span class="info-card__label">GOOGLE CLOUD</span>
+                  <h4>Google BigQuery</h4>
+                  <p>Arsitektur <em>serverless</em> penuh yang memisahkan penyimpanan terdistribusi (Colossus) dengan mesin eksekusi Dremel. Pengguna tidak perlu mengelola klaster maupun ukuran mesin; penagihan berbasis <em>bytes scanned</em> (on-demand) atau reservasi kapasitas <em>slots</em>.</p>
+                </div>
+                <div class="info-card">
+                  <span class="info-card__label">AWS ECOSYSTEM</span>
+                  <h4>Amazon Redshift</h4>
+                  <p>Menggunakan arsitektur MPP berbasis <em>Leader Node</em> dan <em>Compute Nodes</em> (terbagi dalam <em>slices</em>), serta opsi <em>Redshift Serverless</em> dan <em>RA3 nodes</em> dengan <em>Redshift Managed Storage</em> yang memisahkan penyimpanan lokal dan S3 secara transparan.</p>
+                </div>
+                <div class="info-card">
+                  <span class="info-card__label">MULTI-CLOUD</span>
+                  <h4>Snowflake</h4>
+                  <p>Dirancang khusus untuk cloud (AWS, Azure, GCP) dengan tiga lapis terpisah: <em>Database Storage</em> terpusat, <em>Virtual Warehouses</em> (klaster MPP independen yang dapat <em>auto-suspend</em>), dan <em>Cloud Services Layer</em> untuk optimasi serta metadata.</p>
+                </div>
+              </div>
+
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Dimensi</th>
+                      <th>Google BigQuery</th>
+                      <th>Amazon Redshift</th>
+                      <th>Snowflake</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Model Manajemen</strong></td>
+                      <td>Serverless (tanpa provisioning node manual).</td>
+                      <td>Provisioned Cluster (RA3/DC2) atau Redshift Serverless.</td>
+                      <td>Virtual Warehouses (T-shirt sizing: XS–6XL) dengan auto-suspend.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Unit Penyimpanan Fisik</strong></td>
+                      <td>Capacitor columnar format di Google Colossus.</td>
+                      <td>Block 1 MB kolumnar pada disk node / Managed Storage (S3).</td>
+                      <td>Micro-partitions terkompresi (50–500 MB uncompressed) di cloud storage.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Mekanisme Optimasi Fisik</strong></td>
+                      <td><code>PARTITION BY</code> + <code>CLUSTER BY</code>.</td>
+                      <td>Distribution Styles (<code>AUTO/KEY/ALL/EVEN</code>) + <code>SORTKEY</code>.</td>
+                      <td>Automatic micro-partition pruning + <code>CLUSTER BY</code>.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Keunggulan Ekosistem</strong></td>
+                      <td>Integrasi native Looker, BigQuery ML, Pub/Sub, Dataflow.</td>
+                      <td>Integrasi erat AWS S3, Glue, IAM, QuickSight, Spectrum.</td>
+                      <td>Multi-cloud portability, Time Travel, Zero-Copy Cloning.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3 id="ch1-architecture" data-toc-title="1.5 Arsitektur Cloud Data Warehouse">1.5 Arsitektur Cloud Data Warehouse</h3>
+              <p>Pada implementasi modern seperti Snowflake dan BigQuery, arsitektur Data Warehouse tersusun atas tiga lapisan logis yang terpisah secara fisik. Lapisan teratas (<em>Cloud Services / Control Plane</em>) mengelola autentikasi, hak akses, katalog metadata, dan <em>query optimizer</em>. Lapisan tengah menyediakan klaster komputasi elastis yang terisolasi berdasarkan beban kerja (ELT, BI, maupun Machine Learning). Lapisan terbawah menjadi satu-satunya sumber penyimpanan objek kolumnar yang terkompresi.</p>
+
+              <figure class="diagram-figure">
+                <div class="diagram-frame">
+                  <img src="assets/images/cloud-dw-architecture.svg" alt="Diagram arsitektur tiga lapis Cloud Data Warehouse: Cloud Services Layer, Elastic Compute Layer, dan Centralized Cloud Object Storage" width="900" height="380" loading="lazy">
+                </div>
+                <figcaption>Gambar 1.1: Arsitektur tiga lapis Cloud Data Warehouse dengan pemisahan kontrol, komputasi elastis, dan penyimpanan kolumnar terpusat.</figcaption>
+              </figure>
+
+              <h3 id="ch1-etl-elt" data-toc-title="1.6 Konsep ETL vs ELT">1.6 Konsep ETL dan ELT</h3>
+              <p>Agar data dari sistem sumber dapat mengisi arsitektur di atas, dibutuhkan mekanisme integrasi data. Dua pendekatan utama yang digunakan di industri adalah <strong>ETL</strong> dan <strong>ELT</strong> (Reis &amp; Housley, 2022).</p>
+
+              <h4>ETL (Extract, Transform, Load)</h4>
+              <p>Dalam pola <strong>ETL</strong>, data diekstrak dari sumber operasional, dipindahkan ke server pemrosesan eksternal (<em>staging &amp; transformation engine</em> seperti Apache Spark, Informatica, atau worker Python), lalu dibersihkan, disamarkan (<em>masking</em>), dan diagregasi terlebih dahulu sebelum akhirnya dimuat ke dalam Data Warehouse. Pendekatan ini lahir pada era penyimpanan Data Warehouse yang mahal sehingga hanya data matang yang layak masuk.</p>
+
+              <figure class="diagram-figure">
+                <div class="diagram-frame">
+                  <img src="assets/images/etl-pipeline.svg" alt="Diagram alur ETL: Data Sources diekstrak ke External ETL Server untuk transformasi sebelum dimuat ke Data Warehouse" width="900" height="260" loading="lazy">
+                </div>
+                <figcaption>Gambar 1.2: Alur ETL tradisional: transformasi data dilakukan di server eksternal sebelum data dimuat ke Data Warehouse.</figcaption>
+              </figure>
+
+              <h4>ELT (Extract, Load, Transform)</h4>
+              <p>Seiring murahnya penyimpanan cloud dan tingginya daya komputasi MPP pada Cloud Data Warehouse, paradigma bergeser ke <strong>ELT</strong>. Data diekstrak dari sumber lalu langsung dimuat apa adanya (<em>raw zone</em>) ke dalam Data Warehouse. Tahap transformasi kemudian dijalankan di dalam Data Warehouse menggunakan SQL modular dan orkestrasi modern seperti <strong>dbt (data build tool)</strong> (dbt Labs, n.d.).</p>
+
+              <figure class="diagram-figure">
+                <div class="diagram-frame">
+                  <img src="assets/images/elt-pipeline.svg" alt="Diagram alur ELT: Data Sources dimuat langsung ke Raw Zone Cloud Data Warehouse lalu ditransformasikan secara in-warehouse dengan SQL dan dbt" width="900" height="260" loading="lazy">
+                </div>
+                <figcaption>Gambar 1.3: Alur ELT modern: data mentah dimuat terlebih dahulu ke Data Warehouse, lalu ditransformasikan secara in-place.</figcaption>
+              </figure>
+
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Kriteria</th>
+                      <th>ETL (Extract, Transform, Load)</th>
+                      <th>ELT (Extract, Load, Transform)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Lokasi Transformasi</strong></td>
+                      <td>Di server pemrosesan terpisah (middleware) sebelum masuk ke DW.</td>
+                      <td>Di dalam Cloud Data Warehouse menggunakan mesin SQL/MPP DW.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Ketersediaan Data Mentah</strong></td>
+                      <td>Tidak tersimpan di DW (hanya hasil akhir terkurasi yang dimuat).</td>
+                      <td>Tersimpan utuh di lapisan <em>raw/staging</em>, memudahkan audit dan <em>reprocessing</em>.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Kecepatan Ingestion Awal</strong></td>
+                      <td>Lebih lambat karena menunggu proses transformasi selesai sebelum <em>load</em>.</td>
+                      <td>Sangat cepat; data langsung masuk dan siap ditransformasi bertahap.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Kelenturan Perubahan Skema</strong></td>
+                      <td>Kaku; perubahan metrik bisnis sering memaksa ekstraksi ulang dari sumber.</td>
+                      <td>Sangat fleksibel; cukup ubah query SQL/model dbt tanpa menarik ulang data sumber.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Keamanan Data Sensitif (PII)</strong></td>
+                      <td>Unggul untuk regulasi ketat karena data sensitif bisa di-<em>masking</em> sebelum menyentuh DW.</td>
+                      <td>Membutuhkan kontrol akses kolom (<em>column-level security</em> / <em>dynamic masking</em>) di DW.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h4>Kapan Menggunakan ETL vs ELT?</h4>
+              <p>Pemilihan antara keduanya bukanlah soal mana yang lebih baru, melainkan kesesuaian dengan batasan teknis dan kepatuhan organisasi:</p>
+              <ul>
+                <li><strong>Pilih ETL</strong> apabila regulasi kepatuhan (seperti perbankan atau kesehatan) melarang data mentah berisi PII (<em>Personally Identifiable Information</em>) masuk ke lingkungan analitik cloud sebelum dianonimkan, atau saat berhadapan dengan Data Warehouse <em>on-premise</em> berkapasitas CPU terbatas.</li>
+                <li><strong>Pilih ELT</strong> apabila perusahaan menggunakan Cloud Data Warehouse (BigQuery, Snowflake, Redshift), membutuhkan iterasi metrik bisnis yang cepat bersama tim Data Analyst, serta ingin mempertahankan riwayat data mentah agar transformasi dapat diuji ulang kapan saja.</li>
+              </ul>
+
+              <h3 id="ch1-ecommerce-sql" data-toc-title="1.7 Contoh Transformasi SQL E-Commerce">1.7 Contoh Kasus Pengolahan Data Transaksi E-Commerce</h3>
+              <p>Bayangkan tim data sebuah perusahaan e-commerce memuat tabel mentah <code>raw.orders</code> hasil sinkronisasi CDC dari sistem pemesanan. Di dalam tabel mentah tersebut masih terdapat catatan duplikat akibat pembaruan status, format teks status yang belum konsisten (<code>'paid'</code> vs <code>'PAID'</code>), zona waktu UTC, serta pesanan yang dibatalkan. Pada pendekatan ELT, kita menulis transformasi SQL yang idempoten untuk membentuk tabel staging bersih:</p>
+
+              <div class="code-block">
+                <div class="code-block__header">
+                  <span class="code-block__lang">SQL · ELT Transformation (Staging Orders Cleansing)</span>
+                  <button type="button" class="copy-btn" aria-label="Copy SQL code">Copy</button>
+                </div>
+                <pre><code class="language-sql">-- Transformasi In-Warehouse (ELT): Deduplikasi &amp; Standarisasi Transaksi E-Commerce
+CREATE OR REPLACE TABLE staging.stg_orders AS
+WITH deduplicated_orders AS (
+  SELECT
+    order_id,
+    customer_id,
+    UPPER(TRIM(order_status)) AS order_status,
+    UPPER(TRIM(currency_code)) AS currency_code,
+    CAST(gross_amount AS NUMERIC) AS gross_amount,
+    COALESCE(CAST(discount_amount AS NUMERIC), 0) AS discount_amount,
+    -- Konversi UTC ke waktu operasional WIB (UTC+7)
+    DATETIME(created_at_utc, 'Asia/Jakarta') AS order_datetime_wib,
+    DATE(created_at_utc, 'Asia/Jakarta') AS order_date,
+    updated_at_utc,
+    ROW_NUMBER() OVER (
+      PARTITION BY order_id
+      ORDER BY updated_at_utc DESC
+    ) AS row_num
+  FROM raw.orders
+  WHERE order_id IS NOT NULL
+)
+SELECT
+  order_id,
+  customer_id,
+  order_status,
+  currency_code,
+  gross_amount,
+  discount_amount,
+  (gross_amount - discount_amount) AS net_amount,
+  order_datetime_wib,
+  order_date
+FROM deduplicated_orders
+WHERE row_num = 1
+  AND order_status IN ('PAID', 'SHIPPED', 'COMPLETED');</code></pre>
+              </div>
+              <p>Dengan pola <code>ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at_utc DESC)</code>, hanya status mutakhir dari setiap pesanan yang lolos ke lapisan analitik, sementara nilai <code>net_amount</code> dihitung secara seragam di satu tempat.</p>
+            </section>
+
+            <!-- Chapter 2 -->
+            <section class="article-section" id="sec-chapter-2">
+              <span class="chapter-kicker">Chapter 02</span>
+              <h2 id="chapter-2" data-toc-title="2. Physical Design &amp; Implementation">Physical Design &amp; Data Warehouse Implementation</h2>
+
+              <h3 id="ch2-physical-design" data-toc-title="2.1 Pengertian &amp; Urgensi Physical Design">2.1 Pengertian dan Mengapa Physical Design Diperlukan</h3>
+              <p>Jika pemodelan logis (<em>logical design</em>) menjawab pertanyaan <em>"entitas dan metrik bisnis apa saja yang harus direpresentasikan"</em>, maka <strong>Physical Design</strong> menerjemahkan model logis tersebut ke dalam struktur penyimpanan nyata di mesin database target, lengkap dengan strategi partisi, pengelompokan fisik (<em>clustering</em>), pengurutan blok, dan indeks (Kimball &amp; Ross, 2013).</p>
+
+              <p>Mengabaikan physical design pada Cloud Data Warehouse berdampak langsung pada dua hal krusial: <strong>latensi query</strong> dan <strong>pembengkakan tagihan cloud</strong>. Tanpa pemangkasan partisi yang tepat, sebuah dashboard sederhana yang hanya meminta laporan penjualan 7 hari terakhir dapat memaksa mesin database memindai seluruh riwayat transaksi selama 5 tahun ke belakang (<em>full table scan</em>).</p>
+
+              <h3 id="ch2-fact-dim" data-toc-title="2.2 Tabel Fact dan Dimension">2.2 Perancangan Tabel Fact dan Dimension</h3>
+              <p>Fondasi pemodelan dimensional bertumpu pada pemisahan antara tabel <strong>Fact</strong> (menyimpan pengukuran numerik dari peristiwa bisnis) dan tabel <strong>Dimension</strong> (menyimpan konteks deskriptif <em>siapa</em>, <em>apa</em>, <em>kapan</em>, dan <em>bagaimana</em> peristiwa itu terjadi):</p>
+
+              <ul>
+                <li><strong>Penentuan Grain (Granularitas):</strong> Sebelum membuat tabel fact, arsitek data wajib mendefinisikan tingkat detail terkecil per barisnya. Pada e-commerce, grain ideal untuk penjualan adalah <em>satu baris per item produk di dalam satu transaksi pesanan</em> (bukan satu baris per faktur), agar analisis hingga tingkat SKU tetap memungkinkan.</li>
+                <li><strong>Klasifikasi Ukuran (Measures):</strong> Ukuran pada tabel fact terbagi menjadi <em>additive</em> (dapat dijumlahkan di semua dimensi, misalnya <code>net_amount</code> dan <code>quantity</code>), <em>semi-additive</em> (hanya dapat dijumlahkan pada sebagian dimensi, misalnya saldo stok harian yang tidak boleh dijumlahkan lintas tanggal), dan <em>non-additive</em> (seperti persentase margin atau rasio yang harus dihitung ulang dari pembilang dan penyebutnya).</li>
+                <li><strong>Surrogate Key vs Natural Key:</strong> Tabel dimensi sebaiknya menggunakan <em>surrogate key</em> (ID sintetis internal bertipe integer atau hash deterministik) sebagai kunci utama, bukan langsung bergantung pada <em>natural key</em> sistem sumber. Hal ini melindungi Data Warehouse dari perubahan format ID di aplikasi asal dan memungkinkan pelacakan histori dimensi.</li>
+                <li><strong>Slowly Changing Dimensions (SCD):</strong> Atribut dimensi bisa berubah seiring waktu, misalnya pelanggan naik ke tier keanggotaan <code>Gold</code>. <strong>SCD Type 1</strong> menimpa nilai lama dengan nilai baru ketika histori tidak relevan, sedangkan <strong>SCD Type 2</strong> menyisipkan baris versi baru dengan kolom <code>valid_from</code>, <code>valid_to</code>, dan <code>is_current</code> agar transaksi masa lalu tetap tercatat pada segmen pelanggan saat transaksi tersebut terjadi (Kimball &amp; Ross, 2013).</li>
+              </ul>
+
+              <h3 id="ch2-schemas" data-toc-title="2.3 Star Schema vs Snowflake Schema">2.3 Star Schema dan Snowflake Schema</h3>
+              <p><strong>Star Schema</strong> adalah pola desain dimensional di mana satu tabel fact pusat dikelilingi langsung oleh tabel-tabel dimensi yang telah didenormalisasi, sehingga relasinya menyerupai bintang. Karena setiap dimensi menyimpan seluruh hierarkinya dalam satu tabel datar (misalnya <code>category</code> dan <code>sub_category</code> langsung berada di <code>dim_product</code>), query BI hanya memerlukan satu lapis <code>JOIN</code> dari tabel fact.</p>
+
+              <figure class="diagram-figure">
+                <div class="diagram-frame">
+                  <img src="assets/images/star-schema.svg" alt="Diagram Star Schema e-commerce dengan tabel pusat fact_sales yang terhubung ke dim_date, dim_customer, dim_product, dan dim_payment" width="900" height="460" loading="lazy">
+                </div>
+                <figcaption>Gambar 2.1: Star Schema e-commerce: tabel <code>fact_sales</code> dikelilingi oleh empat tabel dimensi (<code>dim_date</code>, <code>dim_customer</code>, <code>dim_product</code>, dan <code>dim_payment</code>).</figcaption>
+              </figure>
+
+              <p>Sebaliknya, <strong>Snowflake Schema</strong> menormalisasi tabel dimensi menjadi beberapa sub-dimensi bertingkat (contohnya <code>dim_product</code> terhubung ke <code>dim_subcategory</code> yang kemudian terhubung ke <code>dim_category</code>). Normalisasi ini mengurangi duplikasi teks atribut dimensi, tetapi menambah kompleksitas rantai <code>JOIN</code> saat kueri dijalankan.</p>
+
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Aspek</th>
+                      <th>Star Schema</th>
+                      <th>Snowflake Schema</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Struktur Dimensi</strong></td>
+                      <td>Denormalisasi datar (hierarki digabung dalam satu tabel dimensi).</td>
+                      <td>Ternormalisasi bertingkat (hierarki dipecah ke tabel sub-dimensi).</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Kompleksitas Query &amp; JOIN</strong></td>
+                      <td>Sederhana; jumlah <code>JOIN</code> minimal sehingga eksekusi analitik sangat cepat.</td>
+                      <td>Lebih kompleks; membutuhkan <em>multi-hop JOIN</em> untuk menyatukan atribut hierarki.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Efisiensi Penyimpanan</strong></td>
+                      <td>Sedikit lebih boros akibat pengulangan teks kategori (biasanya terkompresi baik di kolom DW).</td>
+                      <td>Lebih hemat penyimpanan pada dimensi sangat besar dengan banyak nilai berulang.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Kesesuaian dengan BI Tools</strong></td>
+                      <td>Sangat ramah terhadap Looker, Power BI, Tableau, dan analis bisnis.</td>
+                      <td>Memerlukan pemodelan relasi tambahan di semantic layer BI.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3 id="ch2-optimization" data-toc-title="2.4 Partitioning, Clustering, dan Indexing">2.4 Partitioning, Clustering, dan Indexing</h3>
+              <p>Setelah model bintang terbentuk, tiga teknik optimasi fisik berikut menentukan seberapa cepat dan hemat sebuah query dieksekusi:</p>
+
+              <h4>1. Partitioning</h4>
+              <p><strong>Partitioning</strong> membagi satu tabel logis besar menjadi segmen-segmen penyimpanan fisik yang terpisah berdasarkan nilai kolom tertentu, paling sering kolom tanggal seperti <code>order_date</code>. Saat pengguna menambahkan klausa <code>WHERE order_date BETWEEN '2026-10-01' AND '2026-10-31'</code>, query engine melakukan <strong>partition pruning</strong>: ia hanya membaca direktori partisi bulan Oktober 2026 dan melewati seluruh partisi bulan atau tahun lainnya (Google Cloud, n.d.-b).</p>
+              <p>Sebagai ilustrasi kuantitatif, jika <code>fact_sales</code> menyimpan data transaksi selama 3 tahun (1.095 hari) dengan total ukuran terkompresi 1,2 TB, maka query laporan harian tanpa filter partisi akan memindai sekitar 1.200 GB. Dengan partisi harian pada <code>order_date</code>, query untuk periode 7 hari hanya memindai sekitar <code>7 / 1095 × 1.200 GB ≈ 7,67 GB</code>, atau penghematan I/O dan biaya pemindaian lebih dari <strong>99%</strong>.</p>
+
+              <h4>2. Clustering (dan Sort Keys)</h4>
+              <p>Di dalam setiap partisi tanggal, jutaan baris data masih tersimpan secara acak berdasarkan urutan kedatangan. <strong>Clustering</strong> mengurutkan serta mengelompokkan baris secara fisik di dalam blok penyimpanan atau <em>micro-partitions</em> berdasarkan satu hingga beberapa kolom ber-kardinalitas menengah hingga tinggi, seperti <code>product_key</code> atau <code>customer_key</code> (Google Cloud, n.d.-c; Snowflake Inc., n.d.-b). Di Amazon Redshift, konsep sepadan diterapkan melalui <strong>Sort Keys</strong> (<em>Compound</em> atau <em>Interleaved</em>) yang menentukan urutan fisik baris pada blok 1 MB di disk (Amazon Web Services, n.d.-b).</p>
+
+              <h4>3. Indexing Sesuai Teknologi Database</h4>
+              <p>Cara indeks bekerja sangat bergantung pada arsitektur mesin database yang digunakan:</p>
+              <ul>
+                <li><strong>Traditional RDBMS / Row-Store (PostgreSQL, SQL Server):</strong> Menggunakan <strong>B-Tree Index</strong> untuk pencarian nilai spesifik (<code>customer_id = 1042</code>) serta <strong>Bitmap Index</strong> pada kolom berkardinalitas rendah (seperti <code>gender</code> atau <code>payment_method</code>) untuk mempercepat filter kombinasi <code>AND/OR</code>.</li>
+                <li><strong>Modern Columnar Cloud DW (BigQuery, Snowflake, Redshift):</strong> Sebagian besar tidak menggunakan B-Tree tradisional karena biaya pemeliharaan indeks akan memperlambat pemuatan data massal (<em>bulk load</em>). Sebagai gantinya, mesin cloud menyimpan <strong>Zone Maps / Min-Max Metadata</strong> untuk setiap blok atau <em>micro-partition</em>. Saat query memfilter <code>category = 'Electronics'</code> pada tabel yang ter-<em>cluster</em>, engine cukup memeriksa rentang nilai min–max di metadata header lalu melompati (<em>skip</em>) seluruh blok yang tidak mengandung kategori tersebut. Untuk kebutuhan pencarian teks atau titik sangat spesifik (<em>point lookup</em>), beberapa platform modern menyediakan fitur tambahan seperti <em>Search Index</em> di BigQuery atau <em>Search Optimization Service</em> di Snowflake.</li>
+              </ul>
+
+              <h3 id="ch2-phases" data-toc-title="2.5 Tahapan Implementasi Data Warehouse">2.5 Tahapan Implementasi Data Warehouse</h3>
+              <p>Membangun Data Warehouse yang andal di produksi memerlukan alur kerja rekayasa yang terstruktur dalam tujuh tahapan utama:</p>
+
+              <ol class="phase-list">
+                <li class="phase-item">
+                  <span class="phase-num">01</span>
+                  <div class="phase-body">
+                    <h4>Requirement Analysis</h4>
+                    <p>Menggali pertanyaan bisnis dari pemangku kepentingan (misalnya metrik GMV, retensi, dan SLA kesegaran data harian vs per jam) serta menyepakati definisi KPI resmi.</p>
+                  </div>
+                </li>
+                <li class="phase-item">
+                  <span class="phase-num">02</span>
+                  <div class="phase-body">
+                    <h4>Source Data Identification</h4>
+                    <p>Memetakan seluruh sistem sumber (OLTP, API, event stream), melakukan <em>data profiling</em> untuk mendeteksi nilai null, kardinalitas, dan tipe data, serta menentukan metode ekstraksi (<em>CDC</em> atau <em>incremental batch</em>).</p>
+                  </div>
+                </li>
+                <li class="phase-item">
+                  <span class="phase-num">03</span>
+                  <div class="phase-body">
+                    <h4>Data Modeling</h4>
+                    <p>Merancang skema konseptual dan logis berbasis Star Schema, menentukan <em>grain</em> tabel fact, mendefinisikan <em>conformed dimensions</em>, serta menetapkan strategi SCD.</p>
+                  </div>
+                </li>
+                <li class="phase-item">
+                  <span class="phase-num">04</span>
+                  <div class="phase-body">
+                    <h4>ETL / ELT Development</h4>
+                    <p>Membangun alur ingesti ke lapisan staging dan menulis model transformasi SQL modular (seperti di dbt) untuk pembersihan, deduplikasi, dan pembuatan <em>surrogate key</em>.</p>
+                  </div>
+                </li>
+                <li class="phase-item">
+                  <span class="phase-num">05</span>
+                  <div class="phase-body">
+                    <h4>Physical Implementation</h4>
+                    <p>Mengeksekusi DDL di Cloud Data Warehouse dengan konfigurasi <code>PARTITION BY</code>, <code>CLUSTER BY</code> (atau <code>DISTKEY</code>/<code>SORTKEY</code>), kompresi kolom, dan kebijakan retensi/Time Travel.</p>
+                  </div>
+                </li>
+                <li class="phase-item">
+                  <span class="phase-num">06</span>
+                  <div class="phase-body">
+                    <h4>Testing and Validation</h4>
+                    <p>Menjalankan uji kualitas data otomatis (<code>NOT NULL</code>, <code>UNIQUE</code>, <em>referential integrity</em>) serta rekonsiliasi angka agregat antara tabel fact Data Warehouse dengan sistem sumber transaksi.</p>
+                  </div>
+                </li>
+                <li class="phase-item">
+                  <span class="phase-num">07</span>
+                  <div class="phase-body">
+                    <h4>Deployment and Monitoring</h4>
+                    <p>Mengotomatiskan orkestrasi jadwal pipeline (Airflow/Dagster/dbt Cloud), memantau kesegaran data (<em>data freshness</em>), <em>query cost</em>, serta mengatur <em>alerting</em> bila pipeline gagal.</p>
+                  </div>
+                </li>
+              </ol>
+
+              <h3 id="ch2-sql" data-toc-title="2.6 Contoh Implementasi SQL &amp; Trade-off">2.6 Contoh Implementasi SQL dan Trade-off Desain</h3>
+              <p>Berikut adalah contoh implementasi DDL fisik bergaya BigQuery SQL untuk tabel dimensi produk, pelanggan (dengan pelacakan histori SCD Type 2), serta tabel fakta penjualan yang menerapkan partitioning dan clustering:</p>
+
+              <div class="code-block">
+                <div class="code-block__header">
+                  <span class="code-block__lang">SQL · Physical DDL (Dimension &amp; Partitioned/Clustered Fact Table)</span>
+                  <button type="button" class="copy-btn" aria-label="Copy SQL code">Copy</button>
+                </div>
+                <pre><code class="language-sql">-- 1. Dimension Table: Product (Surrogate Key + Hierarki Terdenormalisasi)
+CREATE OR REPLACE TABLE dw.dim_product (
+  product_key INT64 NOT NULL,
+  product_id STRING NOT NULL,
+  product_name STRING NOT NULL,
+  brand STRING,
+  category STRING NOT NULL,
+  sub_category STRING,
+  unit_cost NUMERIC,
+  is_active BOOL
+);
+
+-- 2. Dimension Table: Customer dengan atribut SCD Type 2
+CREATE OR REPLACE TABLE dw.dim_customer (
+  customer_key INT64 NOT NULL,
+  customer_id STRING NOT NULL,
+  segment_tier STRING,
+  city STRING,
+  province STRING,
+  valid_from DATE NOT NULL,
+  valid_to DATE NOT NULL,
+  is_current BOOL NOT NULL
+);
+
+-- 3. Fact Table: Partitioning harian &amp; Clustering pada dimensi filter utama
+CREATE OR REPLACE TABLE dw.fact_sales (
+  sales_sk INT64 NOT NULL,
+  date_key INT64 NOT NULL,
+  customer_key INT64 NOT NULL,
+  product_key INT64 NOT NULL,
+  payment_key INT64 NOT NULL,
+  order_id STRING NOT NULL,
+  order_date DATE NOT NULL,
+  quantity INT64 NOT NULL,
+  unit_price NUMERIC NOT NULL,
+  discount_amount NUMERIC NOT NULL,
+  net_amount NUMERIC NOT NULL
+)
+PARTITION BY order_date
+CLUSTER BY product_key, customer_key
+OPTIONS (
+  require_partition_filter = TRUE,
+  description = 'Tabel fakta penjualan e-commerce dengan grain per order item'
+);</code></pre>
+              </div>
+
+              <p>Perhatikan bagaimana opsi <code>require_partition_filter = TRUE</code> memaksa setiap analis menyertakan filter pada kolom partisi <code>order_date</code>. Selain itu, cara penulisan filter dalam query sangat menentukan apakah <em>partition pruning</em> aktif atau justru gagal:</p>
+
+              <div class="code-block">
+                <div class="code-block__header">
+                  <span class="code-block__lang">SQL · Memanfaatkan Partition Pruning dengan Benar</span>
+                  <button type="button" class="copy-btn" aria-label="Copy SQL code">Copy</button>
+                </div>
+                <pre><code class="language-sql">-- EFISIEN: Predicate langsung pada kolom partisi memicu partition pruning &amp; cluster pruning
+SELECT
+  p.category,
+  SUM(f.quantity) AS total_units,
+  SUM(f.net_amount) AS total_revenue
+FROM dw.fact_sales AS f
+INNER JOIN dw.dim_product AS p
+  ON f.product_key = p.product_key
+WHERE f.order_date &gt;= '2026-10-01'
+  AND f.order_date &lt;= '2026-10-31'
+  AND f.product_key BETWEEN 1000 AND 1999
+GROUP BY p.category;
+
+-- ANTI-PATTERN: Membungkus kolom partisi dalam fungsi (DATE_TRUNC / EXTRACT)
+-- sering kali mematahkan partition pruning sehingga memindai seluruh tabel:
+-- WHERE FORMAT_DATE('%Y-%m', f.order_date) = '2026-10'</code></pre>
+              </div>
+
+              <div class="callout callout--warning">
+                <p class="callout__title">Trade-off Desain dan Performa</p>
+                <p>Setiap optimasi fisik memiliki harga yang harus ditimbang: (1) <strong>Granularitas partisi terlalu halus</strong> (misalnya partisi per jam pada data volume kecil) menciptakan ribuan file kecil dan membebani metadata; partisi harian atau bulanan umumnya lebih seimbang. (2) <strong>Clustering berlebihan</strong> memerlukan proses <em>re-clustering</em> latar belakang yang memakan biaya komputasi saat data sering di-<em>update</em>, sehingga pilih maksimal 2–4 kolom yang paling sering muncul di klausa <code>WHERE</code> atau <code>JOIN</code>. (3) <strong>Denormalisasi Star Schema</strong> mempercepat pembacaan tetapi menuntut kedisiplinan saat memperbarui atribut dimensi yang tersebar.</p>
+              </div>
+            </section>
+
+            <!-- Chapter 3 -->
+            <section class="article-section" id="sec-chapter-3">
+              <span class="chapter-kicker">Chapter 03</span>
+              <h2 id="chapter-3" data-toc-title="3. Data Mart Development">Data Mart Development</h2>
+
+              <h3 id="ch3-definition" data-toc-title="3.1 Pengertian &amp; Perbedaan dengan DW">3.1 Pengertian Data Mart dan Perbedaannya dengan Data Warehouse</h3>
+              <p>Ketika Data Warehouse perusahaan terus membesar dengan puluhan tabel fact dan ratusan dimensi lintas departemen, tim bisnis sering kesulitan menavigasi skema yang terlalu luas. <strong>Data Mart</strong> hadir sebagai lapisan penyajian (<em>serving layer</em>) yang bersifat <em>subject-oriented</em> dan terfokus secara khusus untuk kebutuhan satu departemen atau fungsi bisnis tertentu, seperti Sales, Marketing, atau Finance (Kimball &amp; Ross, 2013).</p>
+
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Aspek</th>
+                      <th>Enterprise Data Warehouse</th>
+                      <th>Data Mart</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Cakupan</strong></td>
+                      <td>Seluruh organisasi (lintas departemen dan lintas sistem sumber).</td>
+                      <td>Spesifik untuk satu departemen atau lini bisnis (Sales, Marketing, Finance).</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Tingkat Granularitas</strong></td>
+                      <td>Detail atomik (transaksi per item, log per event).</td>
+                      <td>Sering kali sudah diagregasi (ringkasan harian/bulanan) atau subset terfokus.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Sumber Data</strong></td>
+                      <td>Banyak sistem operasional eksternal dan internal.</td>
+                      <td>Idealnya berasal dari Enterprise Data Warehouse (<em>Dependent</em>).</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Tujuan Utama</strong></td>
+                      <td>Integrasi, tata kelola, historis jangka panjang, dan <em>single source of truth</em>.</td>
+                      <td>Kecepatan akses BI, penyederhanaan query, dan keamanan akses berbasis peran tim.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3 id="ch3-types" data-toc-title="3.2 Jenis-Jenis Data Mart">3.2 Jenis Data Mart: Dependent, Independent, dan Hybrid</h3>
+              <p>Dalam arsitektur data perusahaan, terdapat tiga pola pembangunan Data Mart dengan implikasi tata kelola yang berbeda:</p>
+              <ul>
+                <li><strong>Dependent Data Mart (Top-Down):</strong> Data Mart dibangun langsung dari Enterprise Data Warehouse yang sudah terintegrasi. Semua metrik, kunci pelanggan, dan definisi produk mewarisi <em>conformed dimensions</em> dari Data Warehouse sehingga konsistensi antar departemen terjamin. Ini merupakan praktik terbaik jangka panjang.</li>
+                <li><strong>Independent Data Mart (Bottom-Up):</strong> Data Mart dibangun langsung dari sistem operasional atau file departemen tanpa melewati Data Warehouse terpusat. Meski cepat dibuat untuk proyek percontohan skala kecil, pola ini berisiko melahirkan <em>data silos</em> baru (sering disebut <em>stovepipe data marts</em>) di mana angka pendapatan versi Sales berbeda dengan versi Finance.</li>
+                <li><strong>Hybrid Data Mart:</strong> Menggabungkan data terkurasi dari Data Warehouse pusat dengan sumber eksternal atau data taktis departemen (misalnya data kampanye iklan pihak ketiga dari Meta/Google Ads yang digabungkan ke fakta penjualan DW).</li>
+              </ul>
+
+              <h3 id="ch3-relationship" data-toc-title="3.3 Hubungan DW dan Data Mart">3.3 Hubungan Data Warehouse dengan Data Mart &amp; Proses Pengembangannya</h3>
+              <p>Secara arsitektural, Data Warehouse dan Data Mart bukanlah dua sistem yang saling menggantikan, melainkan dua lapisan berurutan yang saling melengkapi. Data Warehouse menjaga keutuhan data atomik lintas waktu, sedangkan Data Mart memproyeksikan dan mengagregasi data tersebut menjadi tabel siap pakai untuk dashboard departemen.</p>
+
+              <figure class="diagram-figure">
+                <div class="diagram-frame">
+                  <img src="assets/images/data-mart-architecture.svg" alt="Diagram arsitektur Dependent Data Mart dari Enterprise Data Warehouse menuju Sales Mart, Marketing Mart, dan Finance Mart" width="900" height="400" loading="lazy">
+                </div>
+                <figcaption>Gambar 3.1: Arsitektur hub-and-spoke: Enterprise Data Warehouse dengan Conformed Dimensions menyuplai Dependent Data Mart untuk tiap departemen.</figcaption>
+              </figure>
+
+              <p>Proses pengembangan Data Mart mengikuti siklus lima langkah ringkas: (1) mengidentifikasi kebutuhan KPI spesifik departemen, (2) memetakan tabel fact dan dimensi di DW pusat yang menjadi sumbernya, (3) merancang skema Data Mart (sering berbentuk tabel ringkasan/<em>OBT</em> atau mini star schema), (4) membangun model SQL/<em>materialized view</em> beserta jadwal <em>refresh</em>, serta (5) menerapkan hak akses RBAC dan memverifikasi hasil terhadap angka Data Warehouse.</p>
+
+              <h3 id="ch3-benefits" data-toc-title="3.4 Manfaat &amp; Contoh Implementasi">3.4 Manfaat dan Contoh Implementasi Data Mart untuk Sales &amp; Marketing</h3>
+              <p>Bagi departemen bisnis, Data Mart memberikan tiga manfaat nyata: <strong>performa dashboard jauh lebih cepat</strong> karena data sudah teragregasi per hari/kategori, <strong>kemandirian analisis (<em>self-service BI</em>)</strong> karena pengguna non-teknis tidak perlu menulis <code>JOIN</code> rumit di tabel bernilai miliaran baris, serta <strong>keamanan data</strong> karena tim Marketing tidak perlu diberi akses langsung ke detail transaksi sensitif di lapisan inti.</p>
+
+              <p>Sebagai contoh implementasi konkret, berikut adalah pembangunan dua tabel Data Mart dependen untuk tim Sales (<code>mart.sales_daily_summary</code>) dan tim Marketing (<code>mart.marketing_customer_rfm</code>) dari skema DW pada Bab 2:</p>
+
+              <div class="code-block">
+                <div class="code-block__header">
+                  <span class="code-block__lang">SQL · Data Mart Sales &amp; Marketing Implementation</span>
+                  <button type="button" class="copy-btn" aria-label="Copy SQL code">Copy</button>
+                </div>
+                <pre><code class="language-sql">-- 1. Sales Data Mart: Ringkasan performa penjualan harian per kategori produk
+CREATE OR REPLACE TABLE mart.sales_daily_summary
+PARTITION BY order_date
+CLUSTER BY category AS
+SELECT
+  f.order_date,
+  p.category,
+  p.sub_category,
+  COUNT(DISTINCT f.order_id) AS total_orders,
+  SUM(f.quantity) AS total_units_sold,
+  SUM(f.discount_amount) AS total_discount,
+  SUM(f.net_amount) AS total_net_revenue,
+  SAFE_DIVIDE(SUM(f.net_amount), COUNT(DISTINCT f.order_id)) AS average_order_value
+FROM dw.fact_sales AS f
+INNER JOIN dw.dim_product AS p
+  ON f.product_key = p.product_key
+WHERE f.order_date &gt;= DATE_SUB(CURRENT_DATE(), INTERVAL 365 DAY)
+GROUP BY f.order_date, p.category, p.sub_category;
+
+-- 2. Marketing Data Mart: Profil Recency, Frequency, Monetary (RFM) pelanggan
+CREATE OR REPLACE TABLE mart.marketing_customer_rfm AS
+SELECT
+  c.customer_id,
+  c.segment_tier,
+  c.province,
+  MAX(f.order_date) AS last_purchase_date,
+  COUNT(DISTINCT f.order_id) AS total_orders,
+  SUM(f.net_amount) AS lifetime_net_spend,
+  CASE
+    WHEN COUNT(DISTINCT f.order_id) &gt;= 5 AND SUM(f.net_amount) &gt;= 5000000 THEN 'VIP Champion'
+    WHEN COUNT(DISTINCT f.order_id) &gt;= 2 THEN 'Repeat Buyer'
+    ELSE 'One-Time Buyer'
+  END AS rfm_segment
+FROM dw.fact_sales AS f
+INNER JOIN dw.dim_customer AS c
+  ON f.customer_key = c.customer_key
+WHERE f.order_date &gt;= DATE_SUB(CURRENT_DATE(), INTERVAL 365 DAY)
+  AND c.is_current = TRUE
+GROUP BY c.customer_id, c.segment_tier, c.province;</code></pre>
+              </div>
+
+              <h4>Kelebihan dan Keterbatasan Data Mart</h4>
+              <p>Walaupun Data Mart mempercepat respons BI dan menurunkan biaya komputasi kueri berulang, tim Data Engineering tetap perlu mewaspadai dua keterbatasan utamanya: <strong>potensi duplikasi penyimpanan</strong> apabila setiap departemen menyalin tabel yang hampir identik, serta risiko <strong><em>metric drift</em></strong> apabila logika perhitungan (seperti rumus <code>net_revenue</code> atau definisi <code>Repeat Buyer</code>) ditulis ulang berbeda-beda di tiap mart. Solusinya adalah selalu menggunakan pola <em>Dependent Data Mart</em> yang mendefinisikan logika inti sekali di lapisan Data Warehouse atau dbt <em>semantic layer</em>.</p>
+            </section>
+
+            <!-- Chapter 4 -->
+            <section class="article-section" id="sec-chapter-4">
+              <span class="chapter-kicker">Chapter 04</span>
+              <h2 id="chapter-4" data-toc-title="4. Practical Case Study">Practical Case Study: E-Commerce Sales Data Warehouse</h2>
+
+              <p>Untuk merangkai seluruh konsep dari Bab 1 hingga Bab 3 dalam satu arsitektur utuh, mari kita telusuri studi kasus nyata: <strong>E-Commerce Sales Data Warehouse</strong>. Sebuah platform ritel online mengoperasikan empat sistem terpisah sebagai sumber data operasionalnya:</p>
+              <ul>
+                <li><strong>Order System:</strong> Database transaksi PostgreSQL yang mencatat header pesanan (<code>orders</code>) dan rincian item belanja (<code>order_items</code>).</li>
+                <li><strong>Customer System:</strong> Layanan manajemen pengguna yang menyimpan profil pelanggan, lokasi pengiriman, dan tingkat keanggotaan.</li>
+                <li><strong>Product Catalog:</strong> Sistem katalog berisi SKU, nama produk, merek, kategori, dan harga pokok (HPP).</li>
+                <li><strong>Payment System:</strong> Log transaksi dari <em>payment gateway</em> (QRIS, Virtual Account, Kartu Kredit) beserta status penyelesaian (<em>settlement</em>).</li>
+              </ul>
+
+              <div class="callout callout--tip">
+                <p class="callout__title">Tujuan Bisnis yang Ingin Dicapai</p>
+                <p>Manajemen membutuhkan infrastruktur analitik terpadu untuk empat kebutuhan utama: (1) memantau <strong>tren transaksi</strong> harian dan bulanan, (2) mengidentifikasi <strong>produk terlaris</strong> beserta kontribusi kategorinya, (3) menganalisis <strong>karakteristik serta segmen pelanggan</strong>, dan (4) memantau <strong>performa penjualan</strong> lintas metode pembayaran.</p>
+              </div>
+
+              <div class="pipeline-strip" aria-label="End-to-end data pipeline flow">
+                <span>Operational Data Sources</span>
+                <span class="pipeline-arrow">→</span>
+                <span>Staging Area</span>
+                <span class="pipeline-arrow">→</span>
+                <span>ETL/ELT</span>
+                <span class="pipeline-arrow">→</span>
+                <span>Cloud Data Warehouse</span>
+                <span class="pipeline-arrow">→</span>
+                <span>Data Mart</span>
+                <span class="pipeline-arrow">→</span>
+                <span>BI Dashboard</span>
+              </div>
+
+              <figure class="diagram-figure">
+                <div class="diagram-frame">
+                  <img src="assets/images/ecommerce-end-to-end.svg" alt="Diagram arsitektur end-to-end studi kasus E-Commerce Sales Data Warehouse dari empat sistem sumber hingga BI Dashboard" width="960" height="400" loading="lazy">
+                </div>
+                <figcaption>Gambar 4.1: Alur arsitektur end-to-end E-Commerce Sales Data Warehouse yang menghubungkan ELT, Star Schema teroptimasi, Data Mart, dan BI Dashboard.</figcaption>
+              </figure>
+
+              <h3 id="ch4-walkthrough" data-toc-title="4.1 Alur Implementasi Bertahap">4.1 Penjelasan Bertahap Alur Pemrosesan Data</h3>
+              <ol>
+                <li><strong>Operational Data Sources → Staging Area:</strong> Konektor ingesti (misalnya Fivetran, Airbyte, atau Debezium CDC) mengekstrak data terbaru secara berkala dari keempat sistem sumber lalu memuatnya secara <em>append-only</em> ke lapisan <code>raw.*</code> (Staging Area) di Cloud Data Warehouse beserta kolom metadata <code>_ingested_at</code>.</li>
+                <li><strong>Staging Area → Transformasi ELT:</strong> Menggunakan model SQL bertahap (<em>staging</em> → <em>intermediate</em>), mesin Data Warehouse menyingkirkan catatan duplikat, menyelaraskan zona waktu ke WIB, menyaring hanya transaksi berstatus pembayaran sah (<code>SETTLED</code>/<code>PAID</code>), serta mencocokkan nilai item pesanan dengan katalog produk dan data pelanggan.</li>
+                <li><strong>Cloud Data Warehouse (Physical Star Schema):</strong> Hasil transformasi dimuat ke skema inti <code>dw.fact_sales</code> (ber-<em>grain</em> per item pesanan) yang dipartisi harian berdasarkan <code>order_date</code> dan di-<em>cluster</em> berdasarkan <code>product_key</code> serta <code>customer_key</code>, lengkap dengan tabel dimensi <code>dim_date</code>, <code>dim_customer</code>, <code>dim_product</code>, dan <code>dim_payment</code>. Pengujian otomatis memastikan tidak ada <em>orphan key</em> maupun nilai negatif pada kuantitas.</li>
+                <li><strong>Cloud Data Warehouse → Data Mart:</strong> Lapisan penyajian membangun <code>mart.sales_daily_summary</code> dan <code>mart.marketing_customer_rfm</code> secara terjadwal setelah pipeline inti DW lolos validasi.</li>
+                <li><strong>Data Mart → BI Dashboard:</strong> Perangkat BI (seperti Looker atau Power BI) terhubung langsung ke tabel Data Mart, bukan ke tabel mentah maupun database produksi, sehingga eksekutif dapat memfilter metrik secara interaktif dalam hitungan sub-detik.</li>
+              </ol>
+
+              <h3 id="ch4-queries" data-toc-title="4.2 Query Analisis Bisnis">4.2 Contoh Query SQL Analisis Penjualan E-Commerce</h3>
+              <p>Tiga query berikut menunjukkan bagaimana skema Data Warehouse dan Data Mart yang telah dibangun menjawab langsung empat tujuan bisnis perusahaan:</p>
+
+              <div class="code-block">
+                <div class="code-block__header">
+                  <span class="code-block__lang">SQL · Query 1: Tren Pendapatan Bulanan &amp; Pertumbuhan Month-over-Month (MoM)</span>
+                  <button type="button" class="copy-btn" aria-label="Copy SQL code">Copy</button>
+                </div>
+                <pre><code class="language-sql">-- Analisis Tren Transaksi &amp; Performa Penjualan Bulanan
+WITH monthly_sales AS (
+  SELECT
+    DATE_TRUNC(order_date, MONTH) AS sales_month,
+    SUM(total_orders) AS monthly_orders,
+    SUM(total_units_sold) AS monthly_units,
+    SUM(total_net_revenue) AS monthly_revenue
+  FROM mart.sales_daily_summary
+  WHERE order_date &gt;= '2026-01-01'
+    AND order_date &lt;= '2026-12-31'
+  GROUP BY DATE_TRUNC(order_date, MONTH)
+)
+SELECT
+  sales_month,
+  monthly_orders,
+  monthly_units,
+  monthly_revenue,
+  LAG(monthly_revenue) OVER (ORDER BY sales_month) AS prev_month_revenue,
+  ROUND(
+    SAFE_DIVIDE(
+      monthly_revenue - LAG(monthly_revenue) OVER (ORDER BY sales_month),
+      LAG(monthly_revenue) OVER (ORDER BY sales_month)
+    ) * 100,
+    2
+  ) AS mom_growth_pct
+FROM monthly_sales
+ORDER BY sales_month ASC;</code></pre>
+              </div>
+
+              <div class="code-block">
+                <div class="code-block__header">
+                  <span class="code-block__lang">SQL · Query 2: Top 5 Produk Terlaris per Kategori</span>
+                  <button type="button" class="copy-btn" aria-label="Copy SQL code">Copy</button>
+                </div>
+                <pre><code class="language-sql">-- Identifikasi Produk Terlaris menggunakan Star Schema (memanfaatkan partition pruning)
+WITH product_performance AS (
+  SELECT
+    p.category,
+    p.product_id,
+    p.product_name,
+    SUM(f.quantity) AS units_sold,
+    SUM(f.net_amount) AS net_revenue
+  FROM dw.fact_sales AS f
+  INNER JOIN dw.dim_product AS p
+    ON f.product_key = p.product_key
+  WHERE f.order_date BETWEEN '2026-10-01' AND '2026-12-31'
+  GROUP BY p.category, p.product_id, p.product_name
+),
+ranked_products AS (
+  SELECT
+    category,
+    product_id,
+    product_name,
+    units_sold,
+    net_revenue,
+    DENSE_RANK() OVER (
+      PARTITION BY category
+      ORDER BY net_revenue DESC
+    ) AS category_rank
+  FROM product_performance
+)
+SELECT
+  category,
+  category_rank,
+  product_id,
+  product_name,
+  units_sold,
+  net_revenue
+FROM ranked_products
+WHERE category_rank &lt;= 5
+ORDER BY category ASC, category_rank ASC;</code></pre>
+              </div>
+
+              <div class="code-block">
+                <div class="code-block__header">
+                  <span class="code-block__lang">SQL · Query 3: Analisis Karakteristik Pelanggan &amp; Kontribusi Segmen</span>
+                  <button type="button" class="copy-btn" aria-label="Copy SQL code">Copy</button>
+                </div>
+                <pre><code class="language-sql">-- Distribusi Segmen Pelanggan RFM &amp; Kontribusi Lifetime Value dari Marketing Data Mart
+SELECT
+  rfm_segment,
+  COUNT(customer_id) AS customer_count,
+  ROUND(AVG(total_orders), 2) AS avg_orders_per_customer,
+  SUM(lifetime_net_spend) AS total_segment_revenue,
+  ROUND(
+    SAFE_DIVIDE(
+      SUM(lifetime_net_spend),
+      SUM(SUM(lifetime_net_spend)) OVER ()
+    ) * 100,
+    2
+  ) AS revenue_share_pct
+FROM mart.marketing_customer_rfm
+GROUP BY rfm_segment
+ORDER BY total_segment_revenue DESC;</code></pre>
+              </div>
+            </section>
+
+            <!-- Conclusion -->
+            <section class="article-section" id="sec-conclusion">
+              <span class="chapter-kicker">Penutup</span>
+              <h2 id="conclusion" data-toc-title="Conclusion">Kesimpulan</h2>
+              <p>Membangun fondasi Business Intelligence yang tepercaya jauh melampaui sekadar menghubungkan aplikasi grafik ke database transaksi. Melalui pembahasan komprehensif dalam artikel ini, terlihat jelas bahwa tiga pilar utama rekayasa Data Warehouse saling bergantung satu sama lain:</p>
+              <ul>
+                <li><strong>Cloud Data Warehouse &amp; ETL/ELT</strong> menyediakan fondasi infrastruktur elastis serta jalur integrasi yang mengubah data mentah dari beragam sistem silo menjadi catatan historis terpadu.</li>
+                <li><strong>Physical Design &amp; Implementasi</strong> memastikan model Star Schema yang bersih tetap berjalan cepat dan hemat biaya seiring pertumbuhan data hingga skala terabyte melalui penetapan <em>grain</em>, <em>partitioning</em>, <em>clustering</em>, serta pengujian kualitas data yang disiplin.</li>
+                <li><strong>Data Mart Development</strong> menjembatani penyimpanan inti Data Warehouse dengan kebutuhan nyata pengguna bisnis di tiap departemen melalui skema terkurasi yang cepat, aman, dan konsisten.</li>
+              </ul>
+              <p>Ketika ketiga komponen ini dirancang sebagai satu kesatuan arsitektur yang koheren, sebagaimana ditunjukkan pada studi kasus <em>E-Commerce Sales Data Warehouse</em>, perusahaan tidak lagi sekadar mengumpulkan data, melainkan memiliki sistem analitik yang lincah, terukur, dan siap mendukung pengambilan keputusan strategis berbasis bukti.</p>
+            </section>
+
+            <!-- References -->
+            <section class="article-section" id="sec-references">
+              <span class="chapter-kicker">Daftar Pustaka</span>
+              <h2 id="references" data-toc-title="References">References</h2>
+              <ol class="references-list">
+                <li>Amazon Web Services. (n.d.-a). <em>Data warehouse system architecture</em>. Amazon Redshift Database Developer Guide. <a href="https://docs.aws.amazon.com/redshift/latest/dg/c_high_level_system_architecture.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/redshift/latest/dg/c_high_level_system_architecture.html</a></li>
+                <li>Amazon Web Services. (n.d.-b). <em>Working with sort keys &amp; distribution styles</em>. Amazon Redshift Database Developer Guide. <a href="https://docs.aws.amazon.com/redshift/latest/dg/t_Sorting_data.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/redshift/latest/dg/t_Sorting_data.html</a> &amp; <a href="https://docs.aws.amazon.com/redshift/latest/dg/c-about-distribution-styles.html" target="_blank" rel="noopener noreferrer">https://docs.aws.amazon.com/redshift/latest/dg/c-about-distribution-styles.html</a></li>
+                <li>dbt Labs. (n.d.). <em>What is dbt?</em>. dbt Developer Hub. <a href="https://docs.getdbt.com/docs/introduction" target="_blank" rel="noopener noreferrer">https://docs.getdbt.com/docs/introduction</a></li>
+                <li>Google Cloud. (n.d.-a). <em>BigQuery overview</em>. Google Cloud Documentation. <a href="https://cloud.google.com/bigquery/docs/introduction" target="_blank" rel="noopener noreferrer">https://cloud.google.com/bigquery/docs/introduction</a></li>
+                <li>Google Cloud. (n.d.-b). <em>Introduction to partitioned tables</em>. BigQuery Documentation. <a href="https://cloud.google.com/bigquery/docs/partitioned-tables" target="_blank" rel="noopener noreferrer">https://cloud.google.com/bigquery/docs/partitioned-tables</a></li>
+                <li>Google Cloud. (n.d.-c). <em>Introduction to clustered tables</em>. BigQuery Documentation. <a href="https://cloud.google.com/bigquery/docs/clustered-tables" target="_blank" rel="noopener noreferrer">https://cloud.google.com/bigquery/docs/clustered-tables</a></li>
+                <li>Inmon, W. H. (2005). <em>Building the data warehouse</em> (4th ed.). John Wiley &amp; Sons. (ISBN 978-0764599446).</li>
+                <li>Kimball, R., &amp; Ross, M. (2013). <em>The data warehouse toolkit: The definitive guide to dimensional modeling</em> (3rd ed.). John Wiley &amp; Sons. (ISBN 978-1118530801).</li>
+                <li>Kleppmann, M. (2017). <em>Designing data-intensive applications: The big ideas behind reliable, scalable, and maintainable systems</em>. O'Reilly Media. (ISBN 978-1449373320).</li>
+                <li>Reis, J., &amp; Housley, M. (2022). <em>Fundamentals of data engineering: Plan and build robust data systems</em>. O'Reilly Media. (ISBN 978-1098108304).</li>
+                <li>Snowflake Inc. (n.d.-a). <em>Key concepts &amp; architecture</em>. Snowflake Documentation. <a href="https://docs.snowflake.com/en/user-guide/intro-key-concepts" target="_blank" rel="noopener noreferrer">https://docs.snowflake.com/en/user-guide/intro-key-concepts</a></li>
+                <li>Snowflake Inc. (n.d.-b). <em>Micro-partitions &amp; data clustering</em>. Snowflake Documentation. <a href="https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions" target="_blank" rel="noopener noreferrer">https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions</a></li>
+              </ol>
+            </section>
+          </article>
+
+          <!-- Sticky Desktop Sidebar Table of Contents -->
+          <aside class="toc-sidebar" aria-label="Table of contents">
+            <p class="toc-title">On This Page</p>
+            <ul class="toc-list" id="toc-list"></ul>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <!-- About Author Section -->
+    <section class="about-section" id="about">
+      <div class="container">
+        <div class="author-card">
+          <div class="author-avatar" aria-hidden="true">DR</div>
+          <div>
+            <h2>Devy Roszalina Putri</h2>
+            <p class="author-role">Data Science &amp; Data Engineering Portfolio</p>
+            <p>Artikel teknis ini disusun sebagai bagian dari tugas individu mata kuliah Data Warehouse sekaligus dokumentasi portofolio di bidang Data Engineering dan Data Science, dengan fokus pada perancangan arsitektur data analitik, pemodelan dimensional, dan optimasi SQL di cloud.</p>
+            <div class="author-links">
+              <a href="https://github.com/username/data-warehouse-technical-article" target="_blank" rel="noopener noreferrer">Repository GitHub &rarr;</a>
+              <a href="#hero">Kembali ke Atas &uarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; 2026 <strong>Devy Roszalina Putri</strong>. Data Engineering Notes &middot; Built for GitHub Pages.</p>
+      <div class="footer-links">
+        <a href="#hero">Home</a>
+        <a href="#article">Article</a>
+        <a href="#references">References</a>
+        <a href="https://github.com/username/data-warehouse-technical-article" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Back to Top Floating Button -->
+  <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top" title="Back to top">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="18 15 12 9 6 15"/>
+    </svg>
+  </button>
+
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>
